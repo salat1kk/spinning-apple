@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="cosmos">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080912">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Крутящееся Яблоко — Космический Симулятор</title>
+<style>
+  :root {
+    --bg-1: #060711;
+    --bg-2: #10142b;
+    --accent: #ff4769;
+    --accent-2: #7b61ff;
+    --text: #f4f6ff;
+    --muted: #9aa3c7;
+    --glass: rgba(18, 22, 46, 0.62);
+    --glass-strong: rgba(16, 20, 42, 0.84);
+    --border: rgba(255, 255, 255, 0.12);
+    --glow: rgba(255, 71, 105, 0.42);
+    --radius: 18px;
+  }
+
+  [data-theme="garden"] {
+    --bg-1: #071912;
+    --bg-2: #113624;
+    --accent: #45e08a;
+    --accent-2: #f4c44e;
+    --text: #effcf4;
+    --muted: #9ac7b0;
+    --glass: rgba(14, 42, 29, 0.64);
+    --glass-strong: rgba(10, 32, 22, 0.86);
+    --border: rgba(120, 255, 180, 0.18);
+    --glow: rgba(69, 224, 138, 0.4);
+  }
+
+  [data-theme="neon"] {
+    --bg-1: #0b0214;
+    --bg-2: #24073b;
+    --accent: #00f5ff;
+    --accent-2: #ff2ae0;
+    --text: #faf2ff;
+    --muted: #c29be0;
+    --glass: rgba(34, 8, 58, 0.62);
+    --glass-strong: rgba(24, 5, 44, 0.86);
+    --border: rgba(0, 245, 255, 0.24);
+    --glow: rgba(0, 245, 255, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 50% 30%, var(--bg-2), var(--bg-1) 75%);
+  }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100dvh;
+    width: 100%;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+    gap: 10px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* Top HUD */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    flex-wrap: wrap;
+    transition: opacity 0.35s, transform 0.35s;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.2px;
+    background: linear-gradient(90deg, var(--text), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stats-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-pill span.lbl {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.12s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    box-shadow: 0 0 16px var(--glow);
+    color: #fff;
+  }
+
+  #installBtn { display: none; }
+
+  /* Main layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr 410px;
+      grid-template-rows: 1fr;
+      padding-bottom: 10px;
+    }
+  }
+
+  /* Arena */
+  .arena-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    border-radius: 24px;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.03), transparent 72%);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .arena-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .combo-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 0 20px var(--glow);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .combo-badge.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .timer-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .apple-stage {
+    position: relative;
+    z-index: 2;
+    width: 190px;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    will-change: transform;
+    transform-style: preserve-3d;
+  }
+
+  .apple-stage:active { cursor: grabbing; }
+
+  .apple-visual {
+    width: 170px;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, filter;
+    filter: drop-shadow(0 0 26px var(--glow));
+  }
+
+  .apple-visual svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .apple-emoji {
+    font-size: 132px;
+    line-height: 1;
+    display: none;
+  }
+
+  .arena-quickbar {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 3;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 6px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    flex-wrap: nowrap;
+    max-width: calc(100% - 20px);
+    overflow-x: auto;
+  }
+
+  .arena-hint {
+    position: absolute;
+    bottom: 62px;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 2;
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  /* Panel / Dock */
+  .dock {
+    display: flex;
+    flex-direction: column;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    max-height: 44dvh;
+    transition: opacity 0.35s, transform 0.35s;
+  }
+
+  @media (min-width: 960px) {
+    .dock {
+      max-height: none;
+      height: 100%;
+    }
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 8px 4px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .tab-btn .ti { font-size: 16px; }
+  .tab-btn.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: none;
+    scrollbar-width: thin;
+  }
+  .tab-content.active { display: block; }
+
+  /* Controls styling */
+  .card {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .row:last-child { margin-bottom: 0; }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  input[type="number"], select {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 16px var(--glow);
+  }
+
+  /* Skins grid */
+  .skins-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .skin-card {
+    position: relative;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  }
+  .skin-card:hover { background: rgba(255, 255, 255, 0.1); }
+  .skin-card:active { transform: scale(0.97); }
+  .skin-card.active {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.13);
+    box-shadow: 0 0 14px var(--glow);
+  }
+  .skin-card.locked { opacity: 0.72; }
+
+  .skin-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(0,0,0,0.4);
+  }
+
+  .skin-info { min-width: 0; }
+  .skin-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skin-sub { font-size: 11px; color: var(--muted); }
+
+  /* Upgrades & Achievements */
+  .upg-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .upg-title { font-size: 13.5px; font-weight: 700; }
+  .upg-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .ach-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ach-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    opacity: 0.55;
+    transition: opacity 0.25s, border-color 0.25s;
+  }
+  .ach-item.unlocked {
+    opacity: 1;
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .ach-ico { font-size: 22px; }
+
+  /* Lore */
+  .lore-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    margin: 0;
+  }
+  .wisdom-box {
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 3px solid var(--accent);
+    margin-bottom: 10px;
+  }
+
+  /* Switch */
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(20px); }
+
+  /* Toast notifications */
+  .toast-stack {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 16px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    width: min(92vw, 360px);
+  }
+  .toast {
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--accent);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45), 0 0 18px var(--glow);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Zen mode */
+  body.zen .topbar,
+  body.zen .dock {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transform: scale(0.96);
+  }
+  body.zen .main-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  body.zen .arena-wrap {
+    border-color: transparent;
+    background: transparent;
+  }
+  .zen-exit {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 14px);
+    right: 14px;
+    z-index: 40;
+    display: none;
+  }
+  body.zen .zen-exit { display: inline-flex; }
+
+  @keyframes rainbowHue {
+    from { filter: hue-rotate(0deg) saturate(1.35) drop-shadow(0 0 26px rgba(255,100,200,0.7)); }
+    to { filter: hue-rotate(360deg) saturate(1.35) drop-shadow(0 0 26px rgba(100,220,255,0.7)); }
+  }
+  .skin-rainbow-anim {
+    animation: rainbowHue 3s linear infinite;
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<div class="toast-stack" id="toastStack"></div>
+<button class="icon-btn zen-exit" id="zenExitBtn">✨ Выйти из Дзен (F)</button>
+
+<div class="app">
+  <!-- TOP HUD -->
+  <header class="topbar">
+    <div class="brand">
+      <span style="font-size:22px">🍎</span>
+      <div>
+        <div class="brand-title">Крутящееся Яблоко</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><span class="lbl">RPM</span> <span id="hudRpm">6.0</span></div>
+      <div class="stat-pill">⚡ <span id="hudEnergy">0</span></div>
+      <div class="stat-pill">🔄 <span id="hudSpins">0</span></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="installBtn" title="Установить как приложение">📲 Установить</button>
+      <button class="icon-btn" id="themeBtn" title="Сменить тему">🌌 Космос</button>
+      <button class="icon-btn" id="soundBtn" title="Звуки">🔊</button>
+      <button class="icon-btn" id="musicBtn" title="Космический бит">🎵 Бит</button>
+      <button class="icon-btn" id="zenBtn" title="Дзен-режим (F)">🧘</button>
+    </div>
+  </header>
+
+  <!-- MAIN AREA -->
+  <main class="main-grid">
+    <!-- INTERACTIVE ARENA -->
+    <section class="arena-wrap" id="arena">
+      <canvas id="fxCanvas"></canvas>
+
+      <div class="arena-badges">
+        <div class="combo-badge" id="comboBadge">КОМБО x1</div>
+        <div class="timer-badge" id="timerBadge">⏱ 0с</div>
+      </div>
+
+      <div class="apple-stage" id="appleStage">
+        <div class="apple-visual" id="appleVisual">
+          <!-- HD SVG Apple with 4 bite masks + skin gradients -->
+          <svg id="appleSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="skinGrad" cx="38%" cy="32%" r="68%">
+                <stop id="gStop1" offset="0%" stop-color="#ff6b7d"/>
+                <stop id="gStop2" offset="52%" stop-color="#e8203f"/>
+                <stop id="gStop3" offset="100%" stop-color="#7d091d"/>
+              </radialGradient>
+              <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7effa4"/>
+                <stop offset="100%" stop-color="#1da856"/>
+              </linearGradient>
+              <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff8d6"/>
+                <stop offset="100%" stop-color="#e3c988"/>
+              </radialGradient>
+              <mask id="biteMask">
+                <rect x="0" y="0" width="200" height="200" fill="white"/>
+                <g id="biteCuts" fill="black"></g>
+              </mask>
+            </defs>
+
+            <!-- Singularity accretion ring (hidden by default) -->
+            <g id="singularityRing" style="display:none">
+              <ellipse cx="100" cy="108" rx="88" ry="26" fill="none" stroke="#ff9d2e" stroke-width="6" opacity="0.85"/>
+              <ellipse cx="100" cy="108" rx="78" ry="18" fill="none" stroke="#a855f7" stroke-width="3" opacity="0.9"/>
+            </g>
+
+            <!-- Core flesh shown underneath when bitten -->
+            <g id="appleCore" style="display:none">
+              <path d="M84,64 C92,82 92,130 82,158 C95,166 105,166 118,158 C108,130 108,82 116,64 Z" fill="url(#coreGrad)"/>
+              <ellipse cx="94" cy="106" rx="4" ry="7" transform="rotate(-12 94 106)" fill="#4d2611"/>
+              <ellipse cx="106" cy="112" rx="4" ry="7" transform="rotate(14 106 112)" fill="#4d2611"/>
+            </g>
+
+            <!-- Main Apple Body -->
+            <g mask="url(#biteMask)">
+              <path id="appleBody"
+                d="M100,64
+                   C78,44 36,54 34,98
+                   C32,144 62,174 88,172
+                   C95,171 98,167 100,167
+                   C102,167 105,171 112,172
+                   C138,174 168,144 166,98
+                   C164,54 122,44 100,64 Z"
+                fill="url(#skinGrad)"/>
+              <!-- Gloss reflection -->
+              <path d="M58,84 C52,98 54,122 65,134 C61,116 62,98 70,86 Z" fill="rgba(255,255,255,0.34)"/>
+              <ellipse cx="76" cy="76" rx="6" ry="4" transform="rotate(-28 76 76)" fill="rgba(255,255,255,0.48)"/>
+              <!-- Subtle cyber / cosmic overlay pattern -->
+              <g id="skinOverlay"></g>
+            </g>
+
+            <!-- Stem -->
+            <path d="M100,64 Q102,42 110,28" fill="none" stroke="#8f582c" stroke-width="8" stroke-linecap="round"/>
+            <!-- Leaf -->
+            <path id="appleLeaf" d="M105,46 C116,24 146,24 150,40 C138,54 114,54 105,46 Z" fill="url(#leafGrad)"/>
+          </svg>
+          <div class="apple-emoji" id="appleEmoji">🍎</div>
+        </div>
+      </div>
+
+      <div class="arena-hint" id="arenaHint">Тапай для энергии или раскрути свайпом (Drag &amp; Flick)</div>
+
+      <div class="arena-quickbar">
+        <button class="icon-btn" id="biteBtn">🦷 Откусить (<span id="biteCount">0</span>/4)</button>
+        <button class="icon-btn" id="gravityBtn">🌍 Гравитация</button>
+        <button class="icon-btn" id="renderBtn">🎨 HD SVG</button>
+        <button class="icon-btn" id="pauseBtn">⏸ Пауза</button>
+      </div>
+    </section>
+
+    <!-- CONTROL DOCK -->
+    <aside class="dock">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="controls"><span class="ti">⚙️</span>Пульт</button>
+        <button class="tab-btn" data-tab="skins"><span class="ti">🎨</span>Скины</button>
+        <button class="tab-btn" data-tab="upgrades"><span class="ti">🚀</span>Прокачка</button>
+        <button class="tab-btn" data-tab="achievements"><span class="ti">🏆</span>Ачивки</button>
+        <button class="tab-btn" data-tab="lore"><span class="ti">📜</span>Лор</button>
+      </nav>
+
+      <!-- TAB 1: CONTROLS -->
+      <div class="tab-content active" id="tab-controls">
+        <div class="card">
+          <div class="card-title"><span>Скорость вращения</span><span id="speedLabel">10 сек / оборот</span></div>
+          <input type="range" id="speedRange" min="0.1" max="20" step="0.1" value="10">
+          <div class="row" style="margin-top:8px">
+            <label style="font-size:12.5px;color:var(--muted)">Сек / оборот:</label>
+            <input type="number" id="speedInput" value="10" min="0.05" max="120" step="0.1" style="width:92px">
+          </div>
+          <div class="preset-grid">
+            <button class="btn" data-preset="20">🧘 20с</button>
+            <button class="btn" data-preset="10">🍎 10с</button>
+            <button class="btn" data-preset="1.2">⚡ Турбо</button>
+            <button class="btn" data-preset="0.12">🚀 Варп</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Направление и таймер</div>
+          <div class="row">
+            <label style="font-size:12.5px;color:var(--muted)">Направление:</label>
+            <select id="directionSelect">
+              <option value="normal">Прямое ↻</option>
+              <option value="reverse">Обратное ↺</option>
+              <option value="autoreverse">Авто-реверс ⇄</option>
+            </select>
+          </div>
+          <div class="row">
+            <label style="font-size:12.5px;color:var(--muted)">Таймер (сек, 0 = ∞):</label>
+            <input type="number" id="durationInput" value="0" min="0" step="1" style="width:92px">
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-primary" id="applyBtn" style="flex:1">Применить параметры</button>
+            <button class="btn" id="boostBtn">💥 Импульс</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Режим Песочницы и сохранение</div>
+          <div class="row">
+            <div>
+              <div style="font-size:13px;font-weight:700">🧪 Песочница</div>
+              <div style="font-size:11px;color:var(--muted)">Открывает все скины и бесконечную энергию</div>
+            </div>
+            <div class="switch" id="sandboxSwitch"></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="resetSaveBtn" style="width:100%;color:#ff8fa3">🗑 Сбросить прогресс</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SKINS -->
+      <div class="tab-content" id="tab-skins">
+        <div class="skins-grid" id="skinsGrid"></div>
+      </div>
+
+      <!-- TAB 3: UPGRADES -->
+      <div class="tab-content" id="tab-upgrades">
+        <div id="upgradesList"></div>
+      </div>
+
+      <!-- TAB 4: ACHIEVEMENTS -->
+      <div class="tab-content" id="tab-achievements">
+        <div class="card-title"><span>Открыто достижений</span><span id="achProgress">0 / 12</span></div>
+        <div class="ach-grid" id="achGrid"></div>
+      </div>
+
+      <!-- TAB 5: LORE -->
+      <div class="tab-content" id="tab-lore">
+        <div class="card">
+          <div class="card-title">🔮 Генератор Яблочной Мудрости</div>
+          <div class="wisdom-box" id="wisdomBox">«Кто контролирует обороты яблока, тот слышит пульс самой Вселенной.»</div>
+          <button class="btn btn-primary" id="wisdomBtn" style="width:100%">Получить пророчество</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📖 Кодекс Яблок</div>
+          <p class="lore-text">
+            Яблоки — древние символы знаний и искушения. <b>Красное яблоко</b> олицетворяет страсть и энергию.
+            <b>Жёлтое</b> — мудрость и спокойствие. <b>Зелёное</b> — рост и здоровье. <b>Разноцветное яблоко</b> — редкий артефакт,
+            объединяющий все стихии. Легенды гласят, что вращающееся яблоко хранит тайны вселенной, доступные лишь тем,
+            кто умеет управлять временем и движением.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🌌 Секретные Хроники</div>
+          <div id="chroniclesList" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  /* ================= STATE & CONFIG ================= */
+  const SKINS = [
+    { id: 'red', name: 'Красное', sub: 'Страсть и энергия', cost: 0, emoji: '🍎', filter: 'none', colors: ['#ff6b7d', '#e8203f', '#7d091d'], glow: 'rgba(255,71,105,0.55)', swatch: 'linear-gradient(135deg,#ff6b7d,#b80d2a)' },
+    { id: 'yellow', name: 'Жёлтое', sub: 'Мудрость и свет', cost: 0, emoji: '🍏', filter: 'hue-rotate(-36deg) saturate(1.9) brightness(1.12)', colors: ['#fff275', '#f5b700', '#9e6200'], glow: 'rgba(255,212,59,0.55)', swatch: 'linear-gradient(135deg,#fff275,#d98a00)' },
+    { id: 'green', name: 'Зелёное', sub: 'Рост и здоровье', cost: 0, emoji: '🍏', filter: 'none', colors: ['#a6ff78', '#33c948', '#126323'], glow: 'rgba(69,224,138,0.5)', swatch: 'linear-gradient(135deg,#a6ff78,#1b8731)' },
+    { id: 'rainbow', name: 'Разноцветное', sub: 'Призма стихий', cost: 0, emoji: '🍎', filter: 'rainbow', colors: ['#ff5ee2', '#5ce1e6', '#ffe45e'], glow: 'rgba(180,100,255,0.6)', swatch: 'conic-gradient(#ff4d4d,#ffdd4d,#4dff88,#4dd2ff,#b84dff,#ff4d4d)', rainbow: true },
+    { id: 'cosmic', name: 'Космическое', sub: 'Сердце туманности', cost: 120, emoji: '🍎', filter: 'hue-rotate(245deg) saturate(1.7) contrast(1.15)', colors: ['#a78bfa', '#4f46e5', '#171042'], glow: 'rgba(139,92,246,0.65)', swatch: 'linear-gradient(135deg,#c084fc,#312e81)', pattern: 'stars' },
+    { id: 'ice', name: 'Ледяное', sub: 'Крио-кристалл', cost: 300, emoji: '🍏', filter: 'hue-rotate(95deg) brightness(1.25) saturate(1.4)', colors: ['#e0f7ff', '#38bdf8', '#075985'], glow: 'rgba(56,189,248,0.65)', swatch: 'linear-gradient(135deg,#e0f7ff,#0284c7)', pattern: 'ice' },
+    { id: 'fire', name: 'Огненное', sub: 'Солнечная вспышка', cost: 650, emoji: '🍎', filter: 'hue-rotate(20deg) saturate(2.2) brightness(1.1)', colors: ['#fef08a', '#f97316', '#991b1b'], glow: 'rgba(249,115,22,0.7)', swatch: 'linear-gradient(135deg,#fef08a,#ea580c,#991b1b)', pattern: 'fire' },
+    { id: 'cyber', name: 'Кибер-Неон', sub: 'Синтвейв 2099', cost: 1200, emoji: '🍎', filter: 'hue-rotate(175deg) saturate(2.4) contrast(1.2)', colors: ['#00f5ff', '#ff2ae0', '#2b064f'], glow: 'rgba(0,245,255,0.72)', swatch: 'linear-gradient(135deg,#00f5ff,#ff2ae0)', pattern: 'cyber' },
+    { id: 'ghost', name: 'Призрачное', sub: 'Эктоплазма тишины', cost: 2200, emoji: '🍏', filter: 'grayscale(0.2) brightness(1.4) opacity(0.75)', colors: ['#f0fdfa', '#99f6e4', '#115e59'], glow: 'rgba(153,246,228,0.65)', swatch: 'linear-gradient(135deg,#ffffff,#5eead4)', ghost: true },
+    { id: 'singularity', name: 'Сингулярность', sub: 'Горизонт событий', cost: 4500, emoji: '🍎', filter: 'brightness(0.25) contrast(2) drop-shadow(0 0 18px #ff9d2e)', colors: ['#24133d', '#090412', '#000000'], glow: 'rgba(255,157,46,0.8)', swatch: 'radial-gradient(circle,#000 38%,#ff9d2e 65%,#7e22ce 100%)', singularity: true }
+  ];
+
+  const UPGRADES = [
+    { id: 'click', name: '⚡ Мощь тапа', desc: '+2 энергии и сильнее раскрутка за тап', baseCost: 25, mult: 1.55, max: 20 },
+    { id: 'bearings', name: '🧲 Магнитные подшипники', desc: 'Меньше трения — инерция держится дольше', baseCost: 45, mult: 1.65, max: 15 },
+    { id: 'auto', name: '🤖 Авто-вращатель', desc: 'Пассивно генерирует энергию и обороты', baseCost: 80, mult: 1.7, max: 15 },
+    { id: 'quantum', name: '🌀 Квантовый резонанс', desc: 'Шанс крит-энергии x5 и быстрее растёт комбо', baseCost: 150, mult: 1.8, max: 10 },
+    { id: 'particles', name: '✨ Ускоритель частиц', desc: 'Множитель дохода от высокой скорости RPM', baseCost: 220, mult: 1.85, max: 10 }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: 'first_spin', ico: '🌱', name: 'Первый оборот', desc: 'Совершить первый полный оборот яблока' },
+    { id: 'flick_master', ico: '💨', name: 'Мастер флика', desc: 'Раскрутить яблоко выше 300 RPM' },
+    { id: 'warp_speed', ico: '🚀', name: 'Сверхсвет', desc: 'Преодолеть барьер в 1000 RPM' },
+    { id: 'gourmet', ico: '🦷', name: 'Гурман', desc: 'Съесть яблоко до огрызка (4 укуса)' },
+    { id: 'newton', ico: '🌍', name: 'Закон Ньютона', desc: 'Включить гравитацию и поймать отскок' },
+    { id: 'collector', ico: '🎨', name: 'Коллекционер', desc: 'Открыть 5 различных скинов' },
+    { id: 'elements', ico: '👑', name: 'Повелитель стихий', desc: 'Собрать все 10 скинов' },
+    { id: 'combo5', ico: '🔥', name: 'Комбо-мастер', desc: 'Достичь множителя Комбо x5' },
+    { id: 'perpetual', ico: '♾️', name: 'Вечный двигатель', desc: 'Набрать 1000 полных оборотов' },
+    { id: 'sound_arch', ico: '🎵', name: 'Архитектор звука', desc: 'Включить космический бит' },
+    { id: 'zen_monk', ico: '🧘', name: 'Дзен-монах', desc: 'Погрузиться в Дзен-режим' },
+    { id: 'oracle', ico: '🔮', name: 'Тайный оракул', desc: 'Прочесть 5 яблочных пророчеств' }
+  ];
+
+  const WISDOMS = [
+    '«Кто контролирует обороты яблока, тот слышит пульс самой Вселенной.»',
+    '«Ньютон увидел падение, но истинный мастер видит бесконечное вращение.»',
+    '«Даже огрызок способен выйти на первую космическую скорость.»',
+    '«Трение — это лишь иллюзия для тех, у кого нет магнитных подшипников.»',
+    '«На скорости 1000 RPM яблоко перестаёт быть фруктом и становится порталом.»',
+    '«Если долго смотреть на крутящееся яблоко, яблоко начинает крутить тебя.»',
+    '«Жёлтое яблоко хранит тишину, красное — искру, а Сингулярность — твой дедлайн.»',
+    '«Идеальный флик рождается не в пальцах, а в спокойствии разума.»',
+    '«Каждый клик приближает к гармонии... или хотя бы к новому скину.»',
+    '«В Дзен-режиме нет суеты — есть только орбита и чистый ритм.»'
+  ];
+
+  const CHRONICLES = [
+    { req: 0, title: 'Глава I: Пробуждение', text: 'Начав вращение, яблоко нарушило покой материи. Каждые 360 градусов порождают квант яблочной энергии.' },
+    { req: 150, title: 'Глава II: Резонанс', text: 'При 150 RPM воздух вокруг кожуры ионизируется. Древние мудрецы использовали это для подзарядки артефактов.' },
+    { req: 500, title: 'Глава III: Варп-коридор', text: 'На отметке 500 RPM звёзды вытягиваются в нити. Обычное яблоко пробивает звуковой барьер воображения.' },
+    { req: 1000, title: 'Глава IV: Сингулярность', text: '1000 RPM — точка невозврата. Время сворачивается в спираль, и открывается тайна Вечного Двигателя.' }
+  ];
+
+  const THEMES = [
+    { id: 'cosmos', label: '🌌 Космос' },
+    { id: 'garden', label: '🌿 Сад' },
+    { id: 'neon', label: '⚡ Неон' }
+  ];
+
+  const SAVE_KEY = 'spinning_apple_game_v2';
+
+  let state = {
+    energy: 0,
+    totalSpins: 0,
+    maxRpm: 0,
+    skin: 'red',
+    unlockedSkins: ['red', 'yellow', 'green', 'rainbow'],
+    upgrades: { click: 0, bearings: 0, auto: 0, quantum: 0, particles: 0 },
+    achievements: [],
+    themeIdx: 0,
+    renderMode: 'svg', // 'svg' | 'emoji'
+    soundOn: true,
+    sandbox: false,
+    wisdomCount: 0,
+    bites: 0,
+    speedSec: 10,
+    direction: 'normal',
+    durationSec: 0
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed, upgrades: { ...state.upgrades, ...(parsed.upgrades || {}) } };
+      }
+    } catch (e) {}
+  }
+  function saveState() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  loadState();
+
+  /* ================= AUDIO ENGINE (Web Audio API) ================= */
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  let musicOn = false;
+  let beatTimer = null;
+  let beatStep = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, dur = 0.09, type = 'sine', vol = 0.12, slideTo = null) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(analyser);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  }
+
+  function playCrunch() {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const bufferSize = ctx.sampleRate * 0.14;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1400;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.28;
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(analyser);
+    noise.start();
+  }
+
+  function playAchievement() {
+    if (!state.soundOn) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.22, 'triangle', 0.13), i * 85);
+    });
+  }
+
+  function toggleMusic() {
+    musicOn = !musicOn;
+    document.getElementById('musicBtn').classList.toggle('active', musicOn);
+    if (musicOn) {
+      ensureAudio();
+      unlockAch('sound_arch');
+      const scale = [130.81, 155.56, 174.61, 196.0, 233.08, 261.63, 311.13, 392.0];
+      beatStep = 0;
+      beatTimer = setInterval(() => {
+        if (!musicOn || !audioCtx) return;
+        const ctx = audioCtx;
+        const now = ctx.currentTime;
+        // Kick on 0, 4, 8, 12
+        if (beatStep % 4 === 0) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.frequency.setValueAtTime(125, now);
+          osc.frequency.exponentialRampToValueAtTime(36, now + 0.15);
+          g.gain.setValueAtTime(0.24, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(g); g.connect(analyser);
+          osc.start(now); osc.stop(now + 0.19);
+        }
+        // Cosmic arp note modulated by RPM
+        const idx = (beatStep * 3 + Math.floor(Math.abs(currentRpm) / 60)) % scale.length;
+        const note = scale[idx] * (beatStep % 8 === 6 ? 2 : 1);
+        const osc2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        osc2.type = beatStep % 2 === 0 ? 'triangle' : 'sine';
+        osc2.frequency.setValueAtTime(note, now);
+        g2.gain.setValueAtTime(0.09, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc2.connect(g2); g2.connect(analyser);
+        osc2.start(now); osc2.stop(now + 0.21);
+        beatStep++;
+      }, 175);
+    } else {
+      clearInterval(beatTimer);
+    }
+  }
+
+  /* ================= DOM REFS ================= */
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const arena = document.getElementById('arena');
+  const appleStage = document.getElementById('appleStage');
+  const appleVisual = document.getElementById('appleVisual');
+  const appleSvg = document.getElementById('appleSvg');
+  const appleEmoji = document.getElementById('appleEmoji');
+  const hudRpm = document.getElementById('hudRpm');
+  const hudEnergy = document.getElementById('hudEnergy');
+  const hudSpins = document.getElementById('hudSpins');
+  const comboBadge = document.getElementById('comboBadge');
+  const timerBadge = document.getElementById('timerBadge');
+
+  /* ================= PHYSICS & SIMULATION ================= */
+  let angle = 0; // degrees
+  let accumAngle = 0;
+  let angularVel = 36; // deg/sec (10s = 36 deg/s)
+  let targetVel = 36;
+  let currentRpm = 6;
+  let paused = false;
+  let gravityMode = false;
+  let autoReverseTimer = 0;
+  let durationRemaining = 0;
+
+  // Gravity body coords (offset from center)
+  let gx = 0, gy = 0, gvx = 0, gvy = 0;
+  let squashX = 1, squashY = 1;
+
+  // Parallax
+  let tiltX = 0, tiltY = 0;
+
+  // Combo
+  let combo = 1;
+  let comboTimer = 0;
+
+  // Pointer drag/flick
+  let dragging = false;
+  let dragStartTime = 0;
+  let dragMoved = 0;
+  let lastPointerAngle = 0;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+  let flickVel = 0;
+
+  // Particles & floating texts
+  const particles = [];
+  const floatTexts = [];
+  const stars = [];
+
+  function initStars() {
+    stars.length = 0;
+    for (let i = 0; i < 110; i++) {
+      stars.push({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.2 + Math.random() * 0.8,
+        r: 0.7 + Math.random() * 1.9
+      });
+    }
+  }
+  initStars();
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bgCanvas.width = window.innerWidth * dpr;
+    bgCanvas.height = window.innerHeight * dpr;
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const rect = arena.getBoundingClientRect();
+    fxCanvas.width = rect.width * dpr;
+    fxCanvas.height = rect.height * dpr;
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+
+  function spawnParticles(x, y, count, color) {
+    const extra = state.upgrades.particles * 2;
+    const total = Math.min(count + extra, 45);
+    for (let i = 0; i < total; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 70 + Math.random() * 230;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 0.55 + Math.random() * 0.45,
+        maxLife: 1,
+        r: 2 + Math.random() * 4,
+        color
+      });
+    }
+  }
+
+  function spawnFloatText(x, y, text, color = '#fff') {
+    floatTexts.push({ x, y, text, color, life: 0.9, vy: -75 });
+  }
+
+  function formatNum(n) {
+    if (state.sandbox && n === Infinity) return '∞';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return Math.floor(n).toString();
+  }
+
+  function getEnergy() {
+    return state.sandbox ? Infinity : state.energy;
+  }
+
+  function addEnergy(amount) {
+    if (state.sandbox) return;
+    state.energy += amount;
+  }
+
+  /* ================= TOAST & ACHIEVEMENTS ================= */
+  function showToast(ico, title, desc) {
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `<div style="font-size:24px">${ico}</div><div><div style="font-size:13px;font-weight:800">${title}</div><div style="font-size:11.5px;color:var(--muted)">${desc}</div></div>`;
+    stack.appendChild(el);
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.3s, transform 0.3s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-10px)';
+      setTimeout(() => el.remove(), 320);
+    }, 3000);
+  }
+
+  function unlockAch(id) {
+    if (state.achievements.includes(id)) return;
+    const a = ACHIEVEMENTS.find(x => x.id === id);
+    if (!a) return;
+    state.achievements.push(id);
+    playAchievement();
+    if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+    showToast(a.ico, `Достижение: ${a.name}`, a.desc);
+    renderAchievements();
+    saveState();
+  }
+
+  /* ================= VISUAL SKIN & BITES ================= */
+  function applySkinVisual() {
+    const skin = SKINS.find(s => s.id === state.skin) || SKINS[0];
+    document.getElementById('gStop1').setAttribute('stop-color', skin.colors[0]);
+    document.getElementById('gStop2').setAttribute('stop-color', skin.colors[1]);
+    document.getElementById('gStop3').setAttribute('stop-color', skin.colors[2]);
+
+    document.getElementById('singularityRing').style.display = skin.singularity ? 'block' : 'none';
+    appleVisual.style.opacity = skin.ghost ? '0.82' : '1';
+    appleVisual.style.setProperty('--glow', skin.glow);
+
+    const overlay = document.getElementById('skinOverlay');
+    overlay.innerHTML = '';
+    if (skin.pattern === 'stars') {
+      overlay.innerHTML = '<circle cx="80" cy="95" r="2.2" fill="#fff"/><circle cx="122" cy="84" r="1.8" fill="#fef08a"/><circle cx="110" cy="130" r="2.5" fill="#c4b5fd"/><circle cx="72" cy="138" r="1.5" fill="#fff"/>';
+    } else if (skin.pattern === 'ice') {
+      overlay.innerHTML = '<path d="M90,82 L106,104 L95,126 M125,90 L114,112 L134,128" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" fill="none"/>';
+    } else if (skin.pattern === 'cyber') {
+      overlay.innerHTML = '<path d="M52,102 H148 M58,120 H142 M68,138 H132" stroke="rgba(0,245,255,0.45)" stroke-width="2"/>';
+    } else if (skin.pattern === 'fire') {
+      overlay.innerHTML = '<path d="M72,145 Q84,110 102,132 Q116,96 130,140" fill="none" stroke="rgba(255,245,150,0.55)" stroke-width="4" stroke-linecap="round"/>';
+    }
+
+    appleEmoji.textContent = skin.emoji;
+    appleVisual.classList.toggle('skin-rainbow-anim', !!skin.rainbow);
+
+    if (state.renderMode === 'svg') {
+      appleSvg.style.display = 'block';
+      appleEmoji.style.display = 'none';
+      appleVisual.style.filter = skin.rainbow ? '' : `drop-shadow(0 0 26px ${skin.glow})`;
+    } else {
+      appleSvg.style.display = 'none';
+      appleEmoji.style.display = 'block';
+      appleVisual.style.filter = skin.rainbow ? '' : `${skin.filter} drop-shadow(0 0 24px ${skin.glow})`;
+    }
+
+    // Bites mask
+    const cuts = document.getElementById('biteCuts');
+    const core = document.getElementById('appleCore');
+    let html = '';
+    if (state.bites >= 1) html += '<circle cx="158" cy="96" r="26"/>';
+    if (state.bites >= 2) html += '<circle cx="152" cy="132" r="28"/>';
+    if (state.bites >= 3) html += '<circle cx="44" cy="108" r="30"/>';
+    if (state.bites >= 4) html += '<circle cx="52" cy="140" r="32"/><circle cx="146" cy="108" r="34"/><circle cx="56" cy="92" r="30"/>';
+    cuts.innerHTML = html;
+    core.style.display = state.bites >= 3 ? 'block' : 'none';
+    document.getElementById('biteCount').textContent = state.bites;
+    document.getElementById('biteBtn').innerHTML = state.bites >= 4
+      ? '✨ Восстановить (4/4)'
+      : `🦷 Откусить (<span id="biteCount">${state.bites}</span>/4)`;
+  }
+
+  /* ================= RENDER UI LISTS ================= */
+  function renderSkins() {
+    const grid = document.getElementById('skinsGrid');
+    grid.innerHTML = '';
+    SKINS.forEach(s => {
+      const unlocked = state.sandbox || state.unlockedSkins.includes(s.id);
+      const active = state.skin === s.id;
+      const div = document.createElement('div');
+      div.className = `skin-card ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}`;
+      div.innerHTML = `
+        <div class="skin-swatch" style="background:${s.swatch}"></div>
+        <div class="skin-info">
+          <div class="skin-name">${s.name}</div>
+          <div class="skin-sub">${unlocked ? (active ? '✓ Выбран' : s.sub) : `🔒 ⚡ ${formatNum(s.cost)}`}</div>
+        </div>
+      `;
+      div.addEventListener('click', () => {
+        if (unlocked) {
+          state.skin = s.id;
+          playTone(540, 0.08, 'sine', 0.1, 720);
+          applySkinVisual();
+          renderSkins();
+          saveState();
+        } else if (getEnergy() >= s.cost) {
+          state.energy -= s.cost;
+          state.unlockedSkins.push(s.id);
+          state.skin = s.id;
+          playAchievement();
+          showToast('🎨', `Открыт скин: ${s.name}`, s.sub);
+          if (state.unlockedSkins.length >= 5) unlockAch('collector');
+          if (state.unlockedSkins.length >= SKINS.length) unlockAch('elements');
+          applySkinVisual();
+          renderSkins();
+          renderUpgrades();
+          saveState();
+        } else {
+          playTone(180, 0.1, 'sawtooth', 0.08, 120);
+          showToast('🔒', 'Недостаточно энергии', `Нужно ещё ⚡ ${formatNum(s.cost - state.energy)}`);
+        }
+      });
+      grid.appendChild(div);
+    });
+  }
+
+  function getUpgradeCost(u) {
+    const lvl = state.upgrades[u.id] || 0;
+    return Math.floor(u.baseCost * Math.pow(u.mult, lvl));
+  }
+
+  function renderUpgrades() {
+    const list = document.getElementById('upgradesList');
+    list.innerHTML = '';
+    UPGRADES.forEach(u => {
+      const lvl = state.upgrades[u.id] || 0;
+      const isMax = lvl >= u.max;
+      const cost = getUpgradeCost(u);
+      const canBuy = !isMax && getEnergy() >= cost;
+      const el = document.createElement('div');
+      el.className = 'upg-item';
+      el.innerHTML = `
+        <div>
+          <div class="upg-title">${u.name} <span style="color:var(--accent)">Ур. ${lvl}/${u.max}</span></div>
+          <div class="upg-desc">${u.desc}</div>
+        </div>
+        <button class="btn ${canBuy ? 'btn-primary' : ''}" ${isMax ? 'disabled' : ''}>
+          ${isMax ? 'МАКС' : `⚡ ${formatNum(cost)}`}
+        </button>
+      `;
+      el.querySelector('button').addEventListener('click', () => {
+        if (isMax) return;
+        if (getEnergy() >= cost) {
+          if (!state.sandbox) state.energy -= cost;
+          state.upgrades[u.id] = lvl + 1;
+          playTone(460 + lvl * 35, 0.12, 'triangle', 0.12, 820);
+          renderUpgrades();
+          renderSkins();
+          saveState();
+        } else {
+          playTone(170, 0.1, 'sawtooth', 0.07, 110);
+        }
+      });
+      list.appendChild(el);
+    });
+  }
+
+  function renderAchievements() {
+    const grid = document.getElementById('achGrid');
+    grid.innerHTML = '';
+    document.getElementById('achProgress').textContent = `${state.achievements.length} / ${ACHIEVEMENTS.length}`;
+    ACHIEVEMENTS.forEach(a => {
+      const unlocked = state.achievements.includes(a.id);
+      const el = document.createElement('div');
+      el.className = `ach-item ${unlocked ? 'unlocked' : ''}`;
+      el.innerHTML = `
+        <div class="ach-ico">${unlocked ? a.ico : '🔒'}</div>
+        <div>
+          <div style="font-size:13px;font-weight:700">${a.name}</div>
+          <div style="font-size:11.5px;color:var(--muted)">${a.desc}</div>
+        </div>
+      `;
+      grid.appendChild(el);
+    });
+  }
+
+  function renderChronicles() {
+    const box = document.getElementById('chroniclesList');
+    box.innerHTML = '';
+    CHRONICLES.forEach(c => {
+      const open = state.sandbox || state.maxRpm >= c.req;
+      const d = document.createElement('div');
+      d.style.padding = '8px 10px';
+      d.style.borderRadius = '10px';
+      d.style.background = 'rgba(255,255,255,0.04)';
+      d.innerHTML = open
+        ? `<div style="color:var(--text);font-weight:700;margin-bottom:2px">${c.title}</div><div>${c.text}</div>`
+        : `<div style="font-weight:700">🔒 ${c.title}</div><div>Достигни ${c.req} RPM, чтобы расшифровать</div>`;
+      box.appendChild(d);
+    });
+  }
+
+  /* ================= CONTROLS LOGIC ================= */
+  function updateTargetFromControls(resetTimer = false) {
+    const sec = Math.max(0.05, parseFloat(document.getElementById('speedInput').value) || 10);
+    state.speedSec = sec;
+    state.direction = document.getElementById('directionSelect').value;
+    state.durationSec = Math.max(0, parseInt(document.getElementById('durationInput').value) || 0);
+
+    document.getElementById('speedRange').value = Math.min(20, Math.max(0.1, sec));
+    document.getElementById('speedLabel').textContent = `${sec.toFixed(sec < 1 ? 2 : 1)} сек / оборот`;
+
+    const sign = state.direction === 'reverse' ? -1 : 1;
+    targetVel = (360 / sec) * sign;
+    if (Math.abs(angularVel) < Math.abs(targetVel)) angularVel = targetVel;
+
+    if (resetTimer) {
+      durationRemaining = state.durationSec;
+      paused = false;
+      document.getElementById('pauseBtn').textContent = '⏸ Пауза';
+    }
+    saveState();
+  }
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    document.getElementById('speedInput').value = e.target.value;
+    updateTargetFromControls(false);
+  });
+  document.getElementById('speedInput').addEventListener('change', () => updateTargetFromControls(false));
+  document.getElementById('directionSelect').addEventListener('change', () => updateTargetFromControls(false));
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    updateTargetFromControls(true);
+    playTone(500, 0.08, 'sine', 0.1, 660);
+    showToast('⚙️', 'Параметры применены', `${state.speedSec}с/об · ${state.durationSec > 0 ? `таймер ${state.durationSec}с` : 'бесконечно'}`);
+  });
+  document.getElementById('boostBtn').addEventListener('click', () => {
+    const sign = angularVel >= 0 ? 1 : -1;
+    angularVel += sign * (1200 + state.upgrades.click * 180);
+    playTone(280, 0.16, 'sawtooth', 0.1, 780);
+    const rect = arena.getBoundingClientRect();
+    spawnParticles(rect.width / 2 + gx, rect.height / 2 + gy, 24, getComputedStyle(document.documentElement).getPropertyValue('--accent'));
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = parseFloat(btn.dataset.preset);
+      document.getElementById('speedInput').value = val;
+      updateTargetFromControls(false);
+      angularVel = targetVel;
+      playTone(360 + (20 - Math.min(20, val)) * 25, 0.1, 'triangle', 0.1);
+    });
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // Quickbar actions
+  document.getElementById('biteBtn').addEventListener('click', () => {
+    if (state.bites >= 4) {
+      state.bites = 0;
+      playTone(440, 0.14, 'sine', 0.12, 880);
+    } else {
+      state.bites++;
+      playCrunch();
+      const rect = arena.getBoundingClientRect();
+      spawnParticles(rect.width / 2 + gx + 35, rect.height / 2 + gy, 16, '#fff3c4');
+      if (state.bites === 4) unlockAch('gourmet');
+    }
+    applySkinVisual();
+    saveState();
+  });
+
+  document.getElementById('gravityBtn').addEventListener('click', (e) => {
+    gravityMode = !gravityMode;
+    e.currentTarget.classList.toggle('active', gravityMode);
+    if (!gravityMode) { gx = 0; gy = 0; gvx = 0; gvy = 0; }
+    else { gvy = -180; gvx = (Math.random() - 0.5) * 320; }
+    playTone(gravityMode ? 320 : 520, 0.1, 'triangle', 0.1);
+  });
+
+  document.getElementById('renderBtn').addEventListener('click', (e) => {
+    state.renderMode = state.renderMode === 'svg' ? 'emoji' : 'svg';
+    e.currentTarget.textContent = state.renderMode === 'svg' ? '🎨 HD SVG' : '😀 Эмодзи';
+    applySkinVisual();
+    saveState();
+  });
+
+  document.getElementById('pauseBtn').addEventListener('click', (e) => {
+    paused = !paused;
+    e.currentTarget.textContent = paused ? '▶ Пуск' : '⏸ Пауза';
+    e.currentTarget.classList.toggle('active', paused);
+  });
+
+  // Topbar actions
+  function applyTheme() {
+    const t = THEMES[state.themeIdx % THEMES.length];
+    document.documentElement.setAttribute('data-theme', t.id);
+    document.getElementById('themeBtn').textContent = t.label;
+  }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    state.themeIdx = (state.themeIdx + 1) % THEMES.length;
+    applyTheme();
+    saveState();
+  });
+
+  document.getElementById('soundBtn').addEventListener('click', (e) => {
+    state.soundOn = !state.soundOn;
+    e.currentTarget.textContent = state.soundOn ? '🔊' : '🔇';
+    saveState();
+  });
+
+  document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+
+  function toggleZen() {
+    const isZen = document.body.classList.toggle('zen');
+    if (isZen) unlockAch('zen_monk');
+    setTimeout(resizeCanvases, 60);
+  }
+  document.getElementById('zenBtn').addEventListener('click', toggleZen);
+  document.getElementById('zenExitBtn').addEventListener('click', toggleZen);
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'f' && document.activeElement.tagName !== 'INPUT') toggleZen();
+  });
+
+  // Sandbox switch
+  const sandboxSwitch = document.getElementById('sandboxSwitch');
+  function updateSandboxUI() {
+    sandboxSwitch.classList.toggle('on', state.sandbox);
+  }
+  sandboxSwitch.addEventListener('click', () => {
+    state.sandbox = !state.sandbox;
+    updateSandboxUI();
+    renderSkins();
+    renderUpgrades();
+    renderChronicles();
+    saveState();
+    showToast('🧪', state.sandbox ? 'Песочница включена' : 'Песочница выключена', state.sandbox ? 'Все скины и бесконечная энергия открыты' : 'Возврат к обычному режиму');
+  });
+
+  document.getElementById('resetSaveBtn').addEventListener('click', () => {
+    if (!confirm('Точно сбросить весь прогресс, скины и достижения?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  });
+
+  document.getElementById('wisdomBtn').addEventListener('click', () => {
+    const w = WISDOMS[Math.floor(Math.random() * WISDOMS.length)];
+    document.getElementById('wisdomBox').textContent = w;
+    state.wisdomCount++;
+    playTone(620, 0.12, 'sine', 0.08, 860);
+    if (state.wisdomCount >= 5) unlockAch('oracle');
+    saveState();
+  });
+
+  /* ================= POINTER DRAG, FLICK & CLICK ================= */
+  function getArenaCenter() {
+    const rect = arena.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2 + gx, y: rect.top + rect.height / 2 + gy, rect };
+  }
+
+  arena.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.arena-quickbar')) return;
+    ensureAudio();
+    dragging = true;
+    dragStartTime = performance.now();
+    dragMoved = 0;
+    flickVel = 0;
+    const c = getArenaCenter();
+    lastPointerAngle = Math.atan2(e.clientY - c.y, e.clientX - c.x) * (180 / Math.PI);
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    arena.setPointerCapture(e.pointerId);
+  });
+
+  arena.addEventListener('pointermove', (e) => {
+    const rect = arena.getBoundingClientRect();
+    // 3D parallax
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    tiltX = -ny * 16;
+    tiltY = nx * 16;
+
+    if (!dragging) return;
+    const dx = e.clientX - lastPointerX;
+    const dy = e.clientY - lastPointerY;
+    dragMoved += Math.hypot(dx, dy);
+
+    if (gravityMode) {
+      gx += dx;
+      gy += dy;
+      gvx = dx * 24;
+      gvy = dy * 24;
+      angularVel += dx * 8;
+    } else {
+      const c = getArenaCenter();
+      const curAngle = Math.atan2(e.clientY - c.y, e.clientX - c.x) * (180 / Math.PI);
+      let delta = curAngle - lastPointerAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      angle += delta;
+      accumAngle += Math.abs(delta);
+      flickVel = delta * 48;
+      lastPointerAngle = curAngle;
+    }
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    const elapsed = performance.now() - dragStartTime;
+    const rect = arena.getBoundingClientRect();
+
+    if (dragMoved < 14 && elapsed < 260) {
+      // TAP / CLICK!
+      const isCrit = Math.random() < (state.upgrades.quantum * 0.05);
+      combo = Math.min(10, combo + (0.25 + state.upgrades.quantum * 0.08));
+      comboTimer = 2.4;
+      if (combo >= 5) unlockAch('combo5');
+
+      const rpmBonus = 1 + (Math.abs(currentRpm) / 250) * (1 + state.upgrades.particles * 0.4);
+      const baseGain = (1 + state.upgrades.click * 2) * Math.floor(combo) * rpmBonus * (isCrit ? 5 : 1);
+      addEnergy(baseGain);
+
+      const sign = angularVel >= 0 ? 1 : -1;
+      angularVel += sign * (160 + state.upgrades.click * 35);
+      squashX = 1.15; squashY = 0.87;
+
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      spawnParticles(px, py, isCrit ? 22 : 10, isCrit ? '#ffe45e' : accent);
+      spawnFloatText(px, py - 12, `${isCrit ? 'КРИТ! ' : ''}+${formatNum(baseGain)} ⚡`, isCrit ? '#ffe45e' : '#ffffff');
+
+      playTone(340 + Math.min(combo, 10) * 55, 0.08, isCrit ? 'triangle' : 'sine', 0.11, isCrit ? 980 : 520);
+      if (navigator.vibrate) navigator.vibrate(isCrit ? 22 : 10);
+    } else if (!gravityMode && Math.abs(flickVel) > 60) {
+      angularVel = flickVel * (1 + state.upgrades.bearings * 0.08);
+      playTone(260, 0.12, 'sine', 0.09, 580);
+    }
+  }
+
+  arena.addEventListener('pointerup', endDrag);
+  arena.addEventListener('pointercancel', endDrag);
+  arena.addEventListener('pointerleave', () => { tiltX = 0; tiltY = 0; });
+
+  /* ================= MAIN ANIMATION LOOP ================= */
+  let lastTs = performance.now();
+  let uiTick = 0;
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const arenaRect = arena.getBoundingClientRect();
+    const aw = arenaRect.width;
+    const ah = arenaRect.height;
+
+    // Auto-reverse
+    if (!paused && state.direction === 'autoreverse') {
+      autoReverseTimer += dt;
+      if (autoReverseTimer > 4) {
+        autoReverseTimer = 0;
+        targetVel = -targetVel;
+      }
+    }
+
+    // Duration countdown
+    if (durationRemaining > 0 && !paused) {
+      durationRemaining -= dt;
+      timerBadge.style.display = 'block';
+      timerBadge.textContent = `⏱ ${Math.ceil(Math.max(0, durationRemaining))}с`;
+      if (durationRemaining <= 0) {
+        durationRemaining = 0;
+        paused = true;
+        angularVel = 0;
+        timerBadge.style.display = 'none';
+        document.getElementById('pauseBtn').textContent = '▶ Пуск';
+        showToast('⏱', 'Таймер завершён', 'Вращение остановлено');
+      }
+    } else {
+      timerBadge.style.display = 'none';
+    }
+
+    // Physics update
+    if (!paused && !dragging) {
+      // Friction pulls angularVel gently toward targetVel
+      const friction = Math.max(0.18, 1.35 - state.upgrades.bearings * 0.075);
+      angularVel += (targetVel - angularVel) * Math.min(1, friction * dt);
+
+      // Auto-spinner upgrade adds passive RPM and energy
+      if (state.upgrades.auto > 0) {
+        const passive = state.upgrades.auto * 1.6 * dt * (1 + Math.abs(currentRpm) / 300);
+        addEnergy(passive);
+      }
+
+      const dAngle = angularVel * dt;
+      angle = (angle + dAngle) % 360000;
+      accumAngle += Math.abs(dAngle);
+
+      if (accumAngle >= 360) {
+        const spins = Math.floor(accumAngle / 360);
+        accumAngle -= spins * 360;
+        state.totalSpins += spins;
+        addEnergy(spins * (0.4 + state.upgrades.particles * 0.25));
+        if (state.totalSpins >= 1) unlockAch('first_spin');
+        if (state.totalSpins >= 1000) unlockAch('perpetual');
+      }
+    }
+
+    // Gravity bounce physics
+    if (gravityMode && !dragging) {
+      gvy += 980 * dt;
+      gx += gvx * dt;
+      gy += gvy * dt;
+      const limitX = Math.max(40, aw / 2 - 86);
+      const limitY = Math.max(40, ah / 2 - 92);
+      let bounced = false;
+
+      if (gy > limitY) {
+        gy = limitY;
+        if (Math.abs(gvy) > 90) {
+          gvy = -gvy * 0.76;
+          gvx *= 0.94;
+          angularVel += gvx * 0.65;
+          squashX = 1.24; squashY = 0.78;
+          bounced = true;
+        } else { gvy = 0; }
+      } else if (gy < -limitY) {
+        gy = -limitY; gvy = -gvy * 0.76; bounced = true;
+      }
+
+      if (gx > limitX) {
+        gx = limitX; gvx = -gvx * 0.8; angularVel -= gvy * 0.5; squashX = 0.82; squashY = 1.18; bounced = true;
+      } else if (gx < -limitX) {
+        gx = -limitX; gvx = -gvx * 0.8; angularVel += gvy * 0.5; squashX = 0.82; squashY = 1.18; bounced = true;
+      }
+
+      if (bounced) {
+        playTone(130, 0.08, 'sine', 0.16, 55);
+        spawnParticles(aw / 2 + gx, ah / 2 + gy + 60, 8, '#ffffff');
+        unlockAch('newton');
+      }
+    }
+
+    // Spring back squash
+    squashX += (1 - squashX) * Math.min(1, 14 * dt);
+    squashY += (1 - squashY) * Math.min(1, 14 * dt);
+
+    // Combo decay
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) combo = 1;
+    }
+    const cInt = Math.floor(combo);
+    comboBadge.textContent = `КОМБО x${cInt}`;
+    comboBadge.classList.toggle('visible', cInt > 1);
+
+    // RPM tracking
+    currentRpm = Math.abs(angularVel) / 6;
+    if (currentRpm > state.maxRpm) {
+      const prevMax = state.maxRpm;
+      state.maxRpm = currentRpm;
+      if (currentRpm >= 300) unlockAch('flick_master');
+      if (currentRpm >= 1000) unlockAch('warp_speed');
+      if ((prevMax < 150 && currentRpm >= 150) || (prevMax < 500 && currentRpm >= 500) || (prevMax < 1000 && currentRpm >= 1000)) {
+        renderChronicles();
+      }
+    }
+
+    // Apply DOM transforms
+    appleStage.style.transform = `translate3d(${gx}px, ${gy}px, 0) perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${squashX}, ${squashY})`;
+    appleVisual.style.transform = `rotate(${angle}deg)`;
+
+    /* --- DRAW BACKGROUND CANVAS --- */
+    bgCtx.clearRect(0, 0, w, h);
+    const warp = Math.min(1, Math.max(0, (currentRpm - 180) / 800));
+    const cx = w / 2, cy = h / 2;
+    const themeId = THEMES[state.themeIdx % THEMES.length].id;
+
+    for (const s of stars) {
+      const spd = (0.015 + warp * 0.9) * s.z * dt;
+      if (warp > 0.05) {
+        const dx = s.x - 0.5;
+        const dy = s.y - 0.5;
+        s.x += dx * spd * 3.5;
+        s.y += dy * spd * 3.5;
+        if (s.x < 0 || s.x > 1 || s.y < 0 || s.y > 1) {
+          s.x = 0.5 + (Math.random() - 0.5) * 0.2;
+          s.y = 0.5 + (Math.random() - 0.5) * 0.2;
+        }
+        const sx = s.x * w, sy = s.y * h;
+        bgCtx.strokeStyle = themeId === 'neon' ? `rgba(0,245,255,${0.3 + warp * 0.6})` : `rgba(255,255,255,${0.25 + warp * 0.65})`;
+        bgCtx.lineWidth = s.r;
+        bgCtx.beginPath();
+        bgCtx.moveTo(sx, sy);
+        bgCtx.lineTo(sx - (s.x - 0.5) * warp * 90, sy - (s.y - 0.5) * warp * 90);
+        bgCtx.stroke();
+      } else {
+        s.y -= spd * 0.6;
+        if (s.y < 0) { s.y = 1; s.x = Math.random(); }
+        bgCtx.fillStyle = themeId === 'garden'
+          ? `rgba(145,255,180,${0.25 + s.z * 0.45})`
+          : themeId === 'neon'
+          ? `rgba(255,80,235,${0.25 + s.z * 0.5})`
+          : `rgba(220,230,255,${0.2 + s.z * 0.6})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+    }
+
+    /* --- DRAW ARENA FX CANVAS (Equalizer + Particles + Floaters) --- */
+    fxCtx.clearRect(0, 0, aw, ah);
+    const acx = aw / 2 + gx;
+    const acy = ah / 2 + gy;
+
+    // Circular equalizer ring
+    const bars = 32;
+    if (analyser && freqData && (musicOn || currentRpm > 40)) {
+      analyser.getByteFrequencyData(freqData);
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      fxCtx.save();
+      fxCtx.translate(acx, acy);
+      for (let i = 0; i < bars; i++) {
+        const rad = (i / bars) * Math.PI * 2 + (angle * Math.PI / 180) * 0.2;
+        const audioVal = musicOn ? (freqData[i % freqData.length] / 255) : 0;
+        const spinVal = Math.min(1, currentRpm / 900) * (0.35 + 0.35 * Math.sin(ts * 0.008 + i));
+        const amp = Math.max(audioVal, spinVal);
+        const r1 = 96;
+        const r2 = r1 + 6 + amp * 34;
+        fxCtx.strokeStyle = accentColor;
+        fxCtx.globalAlpha = 0.28 + amp * 0.62;
+        fxCtx.lineWidth = 3.2;
+        fxCtx.lineCap = 'round';
+        fxCtx.beginPath();
+        fxCtx.moveTo(Math.cos(rad) * r1, Math.sin(rad) * r1);
+        fxCtx.lineTo(Math.cos(rad) * r2, Math.sin(rad) * r2);
+        fxCtx.stroke();
+      }
+      fxCtx.restore();
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+
+    // Floating score texts
+    fxCtx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    fxCtx.textAlign = 'center';
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.life -= dt;
+      if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+      ft.y += ft.vy * dt;
+      fxCtx.globalAlpha = Math.min(1, ft.life * 1.4);
+      fxCtx.fillStyle = ft.color;
+      fxCtx.fillText(ft.text, ft.x, ft.y);
+    }
+    fxCtx.globalAlpha = 1;
+
+    // Periodic HUD refresh
+    uiTick += dt;
+    if (uiTick > 0.08) {
+      uiTick = 0;
+      hudRpm.textContent = currentRpm >= 100 ? Math.round(currentRpm) : currentRpm.toFixed(1);
+      hudEnergy.textContent = formatNum(getEnergy());
+      hudSpins.textContent = formatNum(state.totalSpins);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= PWA INSTALL & SERVICE WORKER ================= */
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-flex';
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+
+  /* ================= INIT ================= */
+  document.getElementById('speedInput').value = state.speedSec;
+  document.getElementById('directionSelect').value = state.direction;
+  document.getElementById('durationInput').value = state.durationSec;
+  document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+  document.getElementById('renderBtn').textContent = state.renderMode === 'svg' ? '🎨 HD SVG' : '😀 Эмодзи';
+
+  applyTheme();
+  applySkinVisual();
+  updateSandboxUI();
+  updateTargetFromControls(false);
+  renderSkins();
+  renderUpgrades();
+  renderAchievements();
+  renderChronicles();
+
+  setInterval(saveState, 4000);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

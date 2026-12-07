@@ -1,0 +1,16 @@
+{
+  "name": "spinning-apple-game",
+  "version": "1.0.0",
+  "description": "Крутящееся Яблоко — интерактивная игра для Web (PWA) и Android (APK)",
+  "private": true,
+  "scripts": {
+    "prepare-www": "mkdir -p www && cp index.html manifest.json sw.js www/ && cp -r icons www/"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "appId": "com.spinningapple.game",
+  "appName": "Крутящееся Яблоко",
+  "webDir": "www",
+  "backgroundColor": "#080912",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#080912"
+  }
+}
