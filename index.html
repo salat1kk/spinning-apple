@@ -18,8 +18,8 @@
     --accent-2: #7b61ff;
     --text: #f4f6ff;
     --muted: #9aa3c7;
-    --glass: rgba(18, 22, 46, 0.62);
-    --glass-strong: rgba(16, 20, 42, 0.84);
+    --glass: rgba(18, 22, 46, 0.66);
+    --glass-strong: rgba(16, 20, 42, 0.88);
     --border: rgba(255, 255, 255, 0.12);
     --glow: rgba(255, 71, 105, 0.42);
     --radius: 18px;
@@ -32,8 +32,8 @@
     --accent-2: #f4c44e;
     --text: #effcf4;
     --muted: #9ac7b0;
-    --glass: rgba(14, 42, 29, 0.64);
-    --glass-strong: rgba(10, 32, 22, 0.86);
+    --glass: rgba(14, 42, 29, 0.66);
+    --glass-strong: rgba(10, 32, 22, 0.88);
     --border: rgba(120, 255, 180, 0.18);
     --glow: rgba(69, 224, 138, 0.4);
   }
@@ -45,8 +45,8 @@
     --accent-2: #ff2ae0;
     --text: #faf2ff;
     --muted: #c29be0;
-    --glass: rgba(34, 8, 58, 0.62);
-    --glass-strong: rgba(24, 5, 44, 0.86);
+    --glass: rgba(34, 8, 58, 0.66);
+    --glass-strong: rgba(24, 5, 44, 0.88);
     --border: rgba(0, 245, 255, 0.24);
     --glow: rgba(0, 245, 255, 0.45);
   }
@@ -63,6 +63,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     color: var(--text);
     background: radial-gradient(circle at 50% 30%, var(--bg-2), var(--bg-1) 75%);
@@ -81,91 +82,103 @@
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
     height: 100dvh;
     width: 100%;
-    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
-    gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px) 10px;
+    gap: 8px;
     max-width: 1440px;
     margin: 0 auto;
   }
 
-  /* Top HUD */
+  /* ================= TOP HUD ================= */
   .topbar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand actions"
+      "stats stats";
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    padding: 10px 14px;
-    margin-top: 8px;
+    padding: 9px 11px;
     background: var(--glass);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    flex-wrap: wrap;
     transition: opacity 0.35s, transform 0.35s;
   }
 
   .brand {
+    grid-area: brand;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
+    min-width: 0;
   }
 
   .brand-title {
     font-weight: 800;
-    font-size: 16px;
-    letter-spacing: 0.2px;
+    font-size: 15px;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: linear-gradient(90deg, var(--text), var(--accent));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .stats-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
   }
 
   .stat-pill {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 8px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--border);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .stat-pill span.lbl {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .top-actions {
+    grid-area: actions;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .icon-btn {
     border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.07);
     color: var(--text);
-    border-radius: 12px;
-    padding: 7px 11px;
-    font-size: 13px;
+    border-radius: 11px;
+    padding: 6px 9px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: transform 0.12s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
   }
 
@@ -174,18 +187,38 @@
   .icon-btn.active {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     border-color: transparent;
-    box-shadow: 0 0 16px var(--glow);
+    box-shadow: 0 0 14px var(--glow);
     color: #fff;
   }
 
+  .btn-label-desktop { display: none; }
   #installBtn { display: none; }
 
-  /* Main layout */
+  @media (min-width: 720px) {
+    .app {
+      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 14px) 16px;
+      gap: 12px;
+    }
+    .topbar {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "brand stats actions";
+      padding: 10px 14px;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .stat-pill { padding: 5px 12px; font-size: 13px; }
+    .btn-label-desktop { display: inline; }
+  }
+
+  /* ================= MAIN LAYOUT ================= */
   .main-grid {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
-    gap: 10px;
+    gap: 8px;
     min-height: 0;
     overflow: hidden;
   }
@@ -194,19 +227,20 @@
     .main-grid {
       grid-template-columns: 1fr 410px;
       grid-template-rows: 1fr;
-      padding-bottom: 10px;
+      gap: 12px;
     }
   }
 
-  /* Arena */
+  /* ================= ARENA ================= */
   .arena-wrap {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    min-height: 240px;
-    border-radius: 24px;
+    justify-content: space-between;
+    min-height: 220px;
+    padding: 10px 10px 10px 10px;
+    border-radius: 22px;
     background: radial-gradient(circle at center, rgba(255,255,255,0.03), transparent 72%);
     border: 1px solid var(--border);
     overflow: hidden;
@@ -222,26 +256,33 @@
     z-index: 1;
   }
 
+  .arena-top {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    min-height: 28px;
+  }
+
   .arena-badges {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    right: 12px;
+    width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    pointer-events: none;
-    z-index: 3;
+    align-items: center;
   }
 
   .combo-badge {
-    padding: 6px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #fff;
     font-weight: 800;
-    font-size: 13px;
-    box-shadow: 0 0 20px var(--glow);
+    font-size: 12px;
+    box-shadow: 0 0 18px var(--glow);
     opacity: 0;
     transform: scale(0.8);
     transition: opacity 0.2s, transform 0.2s;
@@ -253,20 +294,39 @@
   }
 
   .timer-badge {
-    padding: 6px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: var(--glass-strong);
     border: 1px solid var(--border);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     display: none;
   }
 
-  .apple-stage {
+  .arena-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    opacity: 0.82;
+    text-align: center;
+    transition: opacity 0.4s;
+  }
+  .arena-hint.hidden { opacity: 0; }
+
+  .arena-center {
     position: relative;
     z-index: 2;
-    width: 190px;
-    height: 190px;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .apple-stage {
+    position: relative;
+    width: clamp(128px, 34vw, 185px);
+    height: clamp(128px, 34vw, 185px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -278,13 +338,13 @@
   .apple-stage:active { cursor: grabbing; }
 
   .apple-visual {
-    width: 170px;
-    height: 170px;
+    width: 90%;
+    height: 90%;
     display: flex;
     align-items: center;
     justify-content: center;
     will-change: transform, filter;
-    filter: drop-shadow(0 0 26px var(--glow));
+    filter: drop-shadow(0 0 24px var(--glow));
   }
 
   .apple-visual svg {
@@ -294,43 +354,62 @@
   }
 
   .apple-emoji {
-    font-size: 132px;
+    font-size: clamp(92px, 24vw, 132px);
     line-height: 1;
     display: none;
   }
 
+  /* Quickbar: clean 4-column grid, never wraps awkwardly or overlaps apple */
   .arena-quickbar {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 6px;
+    position: relative;
     z-index: 3;
+    width: 100%;
+    max-width: 440px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
     background: var(--glass);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     padding: 6px;
-    border-radius: 16px;
+    border-radius: 15px;
     border: 1px solid var(--border);
-    flex-wrap: nowrap;
-    max-width: calc(100% - 20px);
-    overflow-x: auto;
   }
 
-  .arena-hint {
-    position: absolute;
-    bottom: 62px;
-    font-size: 12px;
-    color: var(--muted);
-    opacity: 0.85;
-    pointer-events: none;
-    z-index: 2;
-    text-align: center;
-    padding: 0 12px;
+  .qbtn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 6px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    transition: transform 0.12s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .qbtn:hover { background: rgba(255, 255, 255, 0.14); }
+  .qbtn:active { transform: scale(0.95); }
+  .qbtn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    box-shadow: 0 0 14px var(--glow);
+    color: #fff;
+  }
+  .qbtn .qi { font-size: 16px; line-height: 1.1; }
+  .qbtn .ql {
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
-  /* Panel / Dock */
+  /* ================= PANEL / DOCK ================= */
   .dock {
     display: flex;
     flex-direction: column;
@@ -338,16 +417,19 @@
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--border);
-    border-radius: 22px;
+    border-radius: 20px;
     overflow: hidden;
-    max-height: 44dvh;
+    height: 41dvh;
+    min-height: 235px;
+    max-height: 43dvh;
     transition: opacity 0.35s, transform 0.35s;
   }
 
   @media (min-width: 960px) {
     .dock {
-      max-height: none;
       height: 100%;
+      min-height: 0;
+      max-height: none;
     }
   }
 
@@ -355,30 +437,32 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 4px;
-    padding: 8px;
-    background: rgba(0, 0, 0, 0.2);
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.22);
     border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
 
   .tab-btn {
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
-    padding: 8px 4px;
-    border-radius: 12px;
+    padding: 7px 2px;
+    border-radius: 11px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    white-space: nowrap;
     transition: background 0.2s, color 0.2s;
   }
 
-  .tab-btn .ti { font-size: 16px; }
+  .tab-btn .ti { font-size: 15px; }
   .tab-btn.active {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.13);
     color: var(--text);
     box-shadow: inset 0 0 0 1px var(--border);
   }
@@ -386,7 +470,8 @@
   .tab-content {
     flex: 1;
     overflow-y: auto;
-    padding: 14px;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px 20px 12px;
     display: none;
     scrollbar-width: thin;
   }
@@ -396,21 +481,23 @@
   .card {
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 12px;
+    border-radius: 14px;
+    padding: 11px 12px;
     margin-bottom: 10px;
   }
+  .card:last-child { margin-bottom: 0; }
 
   .card-title {
-    font-size: 12px;
+    font-size: 11.5px;
     text-transform: uppercase;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.6px;
     color: var(--muted);
     font-weight: 700;
     margin-bottom: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
 
   .row {
@@ -426,10 +513,11 @@
     width: 100%;
     accent-color: var(--accent);
     cursor: pointer;
+    margin: 2px 0;
   }
 
   input[type="number"], select {
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.38);
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 10px;
@@ -441,9 +529,17 @@
 
   .preset-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-top: 8px;
+  }
+
+  .preset-grid .btn {
+    padding: 8px 4px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .btn {
@@ -455,10 +551,12 @@
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
     transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
   }
   .btn:hover { background: rgba(255, 255, 255, 0.16); }
   .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
   .btn-primary {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     border-color: transparent;
@@ -469,20 +567,21 @@
   /* Skins grid */
   .skins-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
   .skin-card {
     position: relative;
-    padding: 10px;
+    padding: 9px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border);
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    min-width: 0;
     transition: transform 0.15s, border-color 0.2s, background 0.2s;
   }
   .skin-card:hover { background: rgba(255, 255, 255, 0.1); }
@@ -495,16 +594,16 @@
   .skin-card.locked { opacity: 0.72; }
 
   .skin-swatch {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     flex-shrink: 0;
-    box-shadow: 0 0 12px rgba(0,0,0,0.4);
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
   }
 
   .skin-info { min-width: 0; }
-  .skin-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .skin-sub { font-size: 11px; color: var(--muted); }
+  .skin-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skin-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Upgrades & Achievements */
   .upg-item {
@@ -512,14 +611,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 10px 11px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border);
     margin-bottom: 8px;
   }
-  .upg-title { font-size: 13.5px; font-weight: 700; }
-  .upg-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .upg-item:last-child { margin-bottom: 0; }
+  .upg-meta { min-width: 0; flex: 1; }
+  .upg-title { font-size: 13px; font-weight: 700; }
+  .upg-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .upg-item .btn { flex-shrink: 0; min-width: 72px; }
 
   .ach-grid {
     display: grid;
@@ -530,7 +632,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 9px 11px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
@@ -542,20 +644,20 @@
     border-color: var(--accent);
     background: rgba(255, 255, 255, 0.09);
   }
-  .ach-ico { font-size: 22px; }
+  .ach-ico { font-size: 21px; flex-shrink: 0; }
 
   /* Lore */
   .lore-text {
-    font-size: 13px;
+    font-size: 12.5px;
     line-height: 1.55;
     color: var(--text);
     margin: 0;
   }
   .wisdom-box {
     font-style: italic;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.5;
-    padding: 12px;
+    padding: 11px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.06);
     border-left: 3px solid var(--accent);
@@ -590,7 +692,7 @@
   /* Toast notifications */
   .toast-stack {
     position: fixed;
-    top: calc(env(safe-area-inset-top) + 16px);
+    top: calc(env(safe-area-inset-top) + 12px);
     left: 50%;
     transform: translateX(-50%);
     z-index: 50;
@@ -621,10 +723,10 @@
   /* Zen mode */
   body.zen .topbar,
   body.zen .dock {
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    transform: scale(0.96);
+    display: none;
+  }
+  body.zen .app {
+    grid-template-rows: 1fr;
   }
   body.zen .main-grid {
     grid-template-columns: 1fr;
@@ -636,8 +738,8 @@
   }
   .zen-exit {
     position: fixed;
-    top: calc(env(safe-area-inset-top) + 14px);
-    right: 14px;
+    top: calc(env(safe-area-inset-top) + 12px);
+    right: 12px;
     z-index: 40;
     display: none;
   }
@@ -656,16 +758,14 @@
 <canvas id="bgCanvas"></canvas>
 
 <div class="toast-stack" id="toastStack"></div>
-<button class="icon-btn zen-exit" id="zenExitBtn">✨ Выйти из Дзен (F)</button>
+<button class="icon-btn zen-exit" id="zenExitBtn">✨ Выйти из Дзен</button>
 
 <div class="app">
   <!-- TOP HUD -->
   <header class="topbar">
     <div class="brand">
-      <span style="font-size:22px">🍎</span>
-      <div>
-        <div class="brand-title">Крутящееся Яблоко</div>
-      </div>
+      <span style="font-size:20px">🍎</span>
+      <div class="brand-title">Крутящееся Яблоко</div>
     </div>
 
     <div class="stats-row">
@@ -675,10 +775,10 @@
     </div>
 
     <div class="top-actions">
-      <button class="icon-btn" id="installBtn" title="Установить как приложение">📲 Установить</button>
-      <button class="icon-btn" id="themeBtn" title="Сменить тему">🌌 Космос</button>
+      <button class="icon-btn" id="installBtn" title="Установить">📲<span class="btn-label-desktop"> Установить</span></button>
+      <button class="icon-btn" id="themeBtn" title="Сменить тему"><span id="themeIco">🌌</span><span class="btn-label-desktop" id="themeTxt"> Космос</span></button>
       <button class="icon-btn" id="soundBtn" title="Звуки">🔊</button>
-      <button class="icon-btn" id="musicBtn" title="Космический бит">🎵 Бит</button>
+      <button class="icon-btn" id="musicBtn" title="Космический бит">🎵<span class="btn-label-desktop"> Бит</span></button>
       <button class="icon-btn" id="zenBtn" title="Дзен-режим (F)">🧘</button>
     </div>
   </header>
@@ -689,82 +789,77 @@
     <section class="arena-wrap" id="arena">
       <canvas id="fxCanvas"></canvas>
 
-      <div class="arena-badges">
-        <div class="combo-badge" id="comboBadge">КОМБО x1</div>
-        <div class="timer-badge" id="timerBadge">⏱ 0с</div>
+      <div class="arena-top">
+        <div class="arena-badges">
+          <div class="combo-badge" id="comboBadge">КОМБО x1</div>
+          <div class="timer-badge" id="timerBadge">⏱ 0с</div>
+        </div>
+        <div class="arena-hint" id="arenaHint">Тапай или раскрути свайпом</div>
       </div>
 
-      <div class="apple-stage" id="appleStage">
-        <div class="apple-visual" id="appleVisual">
-          <!-- HD SVG Apple with 4 bite masks + skin gradients -->
-          <svg id="appleSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="skinGrad" cx="38%" cy="32%" r="68%">
-                <stop id="gStop1" offset="0%" stop-color="#ff6b7d"/>
-                <stop id="gStop2" offset="52%" stop-color="#e8203f"/>
-                <stop id="gStop3" offset="100%" stop-color="#7d091d"/>
-              </radialGradient>
-              <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#7effa4"/>
-                <stop offset="100%" stop-color="#1da856"/>
-              </linearGradient>
-              <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fff8d6"/>
-                <stop offset="100%" stop-color="#e3c988"/>
-              </radialGradient>
-              <mask id="biteMask">
-                <rect x="0" y="0" width="200" height="200" fill="white"/>
-                <g id="biteCuts" fill="black"></g>
-              </mask>
-            </defs>
+      <div class="arena-center" id="arenaCenter">
+        <div class="apple-stage" id="appleStage">
+          <div class="apple-visual" id="appleVisual">
+            <svg id="appleSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="skinGrad" cx="38%" cy="32%" r="68%">
+                  <stop id="gStop1" offset="0%" stop-color="#ff6b7d"/>
+                  <stop id="gStop2" offset="52%" stop-color="#e8203f"/>
+                  <stop id="gStop3" offset="100%" stop-color="#7d091d"/>
+                </radialGradient>
+                <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#7effa4"/>
+                  <stop offset="100%" stop-color="#1da856"/>
+                </linearGradient>
+                <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff8d6"/>
+                  <stop offset="100%" stop-color="#e3c988"/>
+                </radialGradient>
+                <mask id="biteMask">
+                  <rect x="0" y="0" width="200" height="200" fill="white"/>
+                  <g id="biteCuts" fill="black"></g>
+                </mask>
+              </defs>
 
-            <!-- Singularity accretion ring (hidden by default) -->
-            <g id="singularityRing" style="display:none">
-              <ellipse cx="100" cy="108" rx="88" ry="26" fill="none" stroke="#ff9d2e" stroke-width="6" opacity="0.85"/>
-              <ellipse cx="100" cy="108" rx="78" ry="18" fill="none" stroke="#a855f7" stroke-width="3" opacity="0.9"/>
-            </g>
+              <g id="singularityRing" style="display:none">
+                <ellipse cx="100" cy="108" rx="88" ry="26" fill="none" stroke="#ff9d2e" stroke-width="6" opacity="0.85"/>
+                <ellipse cx="100" cy="108" rx="78" ry="18" fill="none" stroke="#a855f7" stroke-width="3" opacity="0.9"/>
+              </g>
 
-            <!-- Core flesh shown underneath when bitten -->
-            <g id="appleCore" style="display:none">
-              <path d="M84,64 C92,82 92,130 82,158 C95,166 105,166 118,158 C108,130 108,82 116,64 Z" fill="url(#coreGrad)"/>
-              <ellipse cx="94" cy="106" rx="4" ry="7" transform="rotate(-12 94 106)" fill="#4d2611"/>
-              <ellipse cx="106" cy="112" rx="4" ry="7" transform="rotate(14 106 112)" fill="#4d2611"/>
-            </g>
+              <g id="appleCore" style="display:none">
+                <path d="M84,64 C92,82 92,130 82,158 C95,166 105,166 118,158 C108,130 108,82 116,64 Z" fill="url(#coreGrad)"/>
+                <ellipse cx="94" cy="106" rx="4" ry="7" transform="rotate(-12 94 106)" fill="#4d2611"/>
+                <ellipse cx="106" cy="112" rx="4" ry="7" transform="rotate(14 106 112)" fill="#4d2611"/>
+              </g>
 
-            <!-- Main Apple Body -->
-            <g mask="url(#biteMask)">
-              <path id="appleBody"
-                d="M100,64
-                   C78,44 36,54 34,98
-                   C32,144 62,174 88,172
-                   C95,171 98,167 100,167
-                   C102,167 105,171 112,172
-                   C138,174 168,144 166,98
-                   C164,54 122,44 100,64 Z"
-                fill="url(#skinGrad)"/>
-              <!-- Gloss reflection -->
-              <path d="M58,84 C52,98 54,122 65,134 C61,116 62,98 70,86 Z" fill="rgba(255,255,255,0.34)"/>
-              <ellipse cx="76" cy="76" rx="6" ry="4" transform="rotate(-28 76 76)" fill="rgba(255,255,255,0.48)"/>
-              <!-- Subtle cyber / cosmic overlay pattern -->
-              <g id="skinOverlay"></g>
-            </g>
+              <g mask="url(#biteMask)">
+                <path id="appleBody"
+                  d="M100,64
+                     C78,44 36,54 34,98
+                     C32,144 62,174 88,172
+                     C95,171 98,167 100,167
+                     C102,167 105,171 112,172
+                     C138,174 168,144 166,98
+                     C164,54 122,44 100,64 Z"
+                  fill="url(#skinGrad)"/>
+                <path d="M58,84 C52,98 54,122 65,134 C61,116 62,98 70,86 Z" fill="rgba(255,255,255,0.34)"/>
+                <ellipse cx="76" cy="76" rx="6" ry="4" transform="rotate(-28 76 76)" fill="rgba(255,255,255,0.48)"/>
+                <g id="skinOverlay"></g>
+              </g>
 
-            <!-- Stem -->
-            <path d="M100,64 Q102,42 110,28" fill="none" stroke="#8f582c" stroke-width="8" stroke-linecap="round"/>
-            <!-- Leaf -->
-            <path id="appleLeaf" d="M105,46 C116,24 146,24 150,40 C138,54 114,54 105,46 Z" fill="url(#leafGrad)"/>
-          </svg>
-          <div class="apple-emoji" id="appleEmoji">🍎</div>
+              <path d="M100,64 Q102,42 110,28" fill="none" stroke="#8f582c" stroke-width="8" stroke-linecap="round"/>
+              <path id="appleLeaf" d="M105,46 C116,24 146,24 150,40 C138,54 114,54 105,46 Z" fill="url(#leafGrad)"/>
+            </svg>
+            <div class="apple-emoji" id="appleEmoji">🍎</div>
+          </div>
         </div>
       </div>
 
-      <div class="arena-hint" id="arenaHint">Тапай для энергии или раскрути свайпом (Drag &amp; Flick)</div>
-
       <div class="arena-quickbar">
-        <button class="icon-btn" id="biteBtn">🦷 Откусить (<span id="biteCount">0</span>/4)</button>
-        <button class="icon-btn" id="gravityBtn">🌍 Гравитация</button>
-        <button class="icon-btn" id="renderBtn">🎨 HD SVG</button>
-        <button class="icon-btn" id="pauseBtn">⏸ Пауза</button>
+        <button class="qbtn" id="biteBtn"><span class="qi" id="biteIco">🦷</span><span class="ql" id="biteLbl">Укус 0/4</span></button>
+        <button class="qbtn" id="gravityBtn"><span class="qi">🌍</span><span class="ql">Гравитация</span></button>
+        <button class="qbtn" id="renderBtn"><span class="qi" id="renderIco">🎨</span><span class="ql" id="renderLbl">HD SVG</span></button>
+        <button class="qbtn" id="pauseBtn"><span class="qi" id="pauseIco">⏸</span><span class="ql" id="pauseLbl">Пауза</span></button>
       </div>
     </section>
 
@@ -781,7 +876,7 @@
       <!-- TAB 1: CONTROLS -->
       <div class="tab-content active" id="tab-controls">
         <div class="card">
-          <div class="card-title"><span>Скорость вращения</span><span id="speedLabel">10 сек / оборот</span></div>
+          <div class="card-title"><span>Скорость вращения</span><span id="speedLabel">10.0 сек / об</span></div>
           <input type="range" id="speedRange" min="0.1" max="20" step="0.1" value="10">
           <div class="row" style="margin-top:8px">
             <label style="font-size:12.5px;color:var(--muted)">Сек / оборот:</label>
@@ -810,17 +905,17 @@
             <input type="number" id="durationInput" value="0" min="0" step="1" style="width:92px">
           </div>
           <div class="row" style="margin-top:10px">
-            <button class="btn btn-primary" id="applyBtn" style="flex:1">Применить параметры</button>
+            <button class="btn btn-primary" id="applyBtn" style="flex:1">Применить</button>
             <button class="btn" id="boostBtn">💥 Импульс</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Режим Песочницы и сохранение</div>
+          <div class="card-title">Песочница и сохранение</div>
           <div class="row">
             <div>
               <div style="font-size:13px;font-weight:700">🧪 Песочница</div>
-              <div style="font-size:11px;color:var(--muted)">Открывает все скины и бесконечную энергию</div>
+              <div style="font-size:11px;color:var(--muted)">Все скины и бесконечная энергия</div>
             </div>
             <div class="switch" id="sandboxSwitch"></div>
           </div>
@@ -933,9 +1028,9 @@
   ];
 
   const THEMES = [
-    { id: 'cosmos', label: '🌌 Космос' },
-    { id: 'garden', label: '🌿 Сад' },
-    { id: 'neon', label: '⚡ Неон' }
+    { id: 'cosmos', ico: '🌌', label: ' Космос' },
+    { id: 'garden', ico: '🌿', label: ' Сад' },
+    { id: 'neon', ico: '⚡', label: ' Неон' }
   ];
 
   const SAVE_KEY = 'spinning_apple_game_v2';
@@ -949,7 +1044,7 @@
     upgrades: { click: 0, bearings: 0, auto: 0, quantum: 0, particles: 0 },
     achievements: [],
     themeIdx: 0,
-    renderMode: 'svg', // 'svg' | 'emoji'
+    renderMode: 'svg',
     soundOn: true,
     sandbox: false,
     wisdomCount: 0,
@@ -973,7 +1068,7 @@
   }
   loadState();
 
-  /* ================= AUDIO ENGINE (Web Audio API) ================= */
+  /* ================= AUDIO ENGINE ================= */
   let audioCtx = null;
   let analyser = null;
   let freqData = null;
@@ -1054,7 +1149,6 @@
         if (!musicOn || !audioCtx) return;
         const ctx = audioCtx;
         const now = ctx.currentTime;
-        // Kick on 0, 4, 8, 12
         if (beatStep % 4 === 0) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
@@ -1065,7 +1159,6 @@
           osc.connect(g); g.connect(analyser);
           osc.start(now); osc.stop(now + 0.19);
         }
-        // Cosmic arp note modulated by RPM
         const idx = (beatStep * 3 + Math.floor(Math.abs(currentRpm) / 60)) % scale.length;
         const note = scale[idx] * (beatStep % 8 === 6 ? 2 : 1);
         const osc2 = ctx.createOscillator();
@@ -1089,6 +1182,7 @@
   const fxCanvas = document.getElementById('fxCanvas');
   const fxCtx = fxCanvas.getContext('2d');
   const arena = document.getElementById('arena');
+  const arenaCenter = document.getElementById('arenaCenter');
   const appleStage = document.getElementById('appleStage');
   const appleVisual = document.getElementById('appleVisual');
   const appleSvg = document.getElementById('appleSvg');
@@ -1098,11 +1192,12 @@
   const hudSpins = document.getElementById('hudSpins');
   const comboBadge = document.getElementById('comboBadge');
   const timerBadge = document.getElementById('timerBadge');
+  const arenaHint = document.getElementById('arenaHint');
 
   /* ================= PHYSICS & SIMULATION ================= */
-  let angle = 0; // degrees
+  let angle = 0;
   let accumAngle = 0;
-  let angularVel = 36; // deg/sec (10s = 36 deg/s)
+  let angularVel = 36;
   let targetVel = 36;
   let currentRpm = 6;
   let paused = false;
@@ -1110,18 +1205,13 @@
   let autoReverseTimer = 0;
   let durationRemaining = 0;
 
-  // Gravity body coords (offset from center)
   let gx = 0, gy = 0, gvx = 0, gvy = 0;
   let squashX = 1, squashY = 1;
-
-  // Parallax
   let tiltX = 0, tiltY = 0;
 
-  // Combo
   let combo = 1;
   let comboTimer = 0;
 
-  // Pointer drag/flick
   let dragging = false;
   let dragStartTime = 0;
   let dragMoved = 0;
@@ -1130,7 +1220,6 @@
   let lastPointerY = 0;
   let flickVel = 0;
 
-  // Particles & floating texts
   const particles = [];
   const floatTexts = [];
   const stars = [];
@@ -1162,6 +1251,17 @@
   window.addEventListener('resize', resizeCanvases);
   resizeCanvases();
 
+  function getAppleCenterInArena() {
+    const aRect = arena.getBoundingClientRect();
+    const cRect = arenaCenter.getBoundingClientRect();
+    return {
+      x: (cRect.left - aRect.left) + cRect.width / 2 + gx,
+      y: (cRect.top - aRect.top) + cRect.height / 2 + gy,
+      cw: cRect.width,
+      ch: cRect.height
+    };
+  }
+
   function spawnParticles(x, y, count, color) {
     const extra = state.upgrades.particles * 2;
     const total = Math.min(count + extra, 45);
@@ -1173,7 +1273,6 @@
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
         life: 0.55 + Math.random() * 0.45,
-        maxLife: 1,
         r: 2 + Math.random() * 4,
         color
       });
@@ -1256,14 +1355,13 @@
     if (state.renderMode === 'svg') {
       appleSvg.style.display = 'block';
       appleEmoji.style.display = 'none';
-      appleVisual.style.filter = skin.rainbow ? '' : `drop-shadow(0 0 26px ${skin.glow})`;
+      appleVisual.style.filter = skin.rainbow ? '' : `drop-shadow(0 0 24px ${skin.glow})`;
     } else {
       appleSvg.style.display = 'none';
       appleEmoji.style.display = 'block';
-      appleVisual.style.filter = skin.rainbow ? '' : `${skin.filter} drop-shadow(0 0 24px ${skin.glow})`;
+      appleVisual.style.filter = skin.rainbow ? '' : `${skin.filter} drop-shadow(0 0 22px ${skin.glow})`;
     }
 
-    // Bites mask
     const cuts = document.getElementById('biteCuts');
     const core = document.getElementById('appleCore');
     let html = '';
@@ -1273,10 +1371,9 @@
     if (state.bites >= 4) html += '<circle cx="52" cy="140" r="32"/><circle cx="146" cy="108" r="34"/><circle cx="56" cy="92" r="30"/>';
     cuts.innerHTML = html;
     core.style.display = state.bites >= 3 ? 'block' : 'none';
-    document.getElementById('biteCount').textContent = state.bites;
-    document.getElementById('biteBtn').innerHTML = state.bites >= 4
-      ? '✨ Восстановить (4/4)'
-      : `🦷 Откусить (<span id="biteCount">${state.bites}</span>/4)`;
+
+    document.getElementById('biteIco').textContent = state.bites >= 4 ? '✨' : '🦷';
+    document.getElementById('biteLbl').textContent = state.bites >= 4 ? 'Целое' : `Укус ${state.bites}/4`;
   }
 
   /* ================= RENDER UI LISTS ================= */
@@ -1339,7 +1436,7 @@
       const el = document.createElement('div');
       el.className = 'upg-item';
       el.innerHTML = `
-        <div>
+        <div class="upg-meta">
           <div class="upg-title">${u.name} <span style="color:var(--accent)">Ур. ${lvl}/${u.max}</span></div>
           <div class="upg-desc">${u.desc}</div>
         </div>
@@ -1400,6 +1497,12 @@
   }
 
   /* ================= CONTROLS LOGIC ================= */
+  function updatePauseBtnUI() {
+    document.getElementById('pauseIco').textContent = paused ? '▶' : '⏸';
+    document.getElementById('pauseLbl').textContent = paused ? 'Пуск' : 'Пауза';
+    document.getElementById('pauseBtn').classList.toggle('active', paused);
+  }
+
   function updateTargetFromControls(resetTimer = false) {
     const sec = Math.max(0.05, parseFloat(document.getElementById('speedInput').value) || 10);
     state.speedSec = sec;
@@ -1407,7 +1510,7 @@
     state.durationSec = Math.max(0, parseInt(document.getElementById('durationInput').value) || 0);
 
     document.getElementById('speedRange').value = Math.min(20, Math.max(0.1, sec));
-    document.getElementById('speedLabel').textContent = `${sec.toFixed(sec < 1 ? 2 : 1)} сек / оборот`;
+    document.getElementById('speedLabel').textContent = `${sec.toFixed(sec < 1 ? 2 : 1)} сек / об`;
 
     const sign = state.direction === 'reverse' ? -1 : 1;
     targetVel = (360 / sec) * sign;
@@ -1416,7 +1519,7 @@
     if (resetTimer) {
       durationRemaining = state.durationSec;
       paused = false;
-      document.getElementById('pauseBtn').textContent = '⏸ Пауза';
+      updatePauseBtnUI();
     }
     saveState();
   }
@@ -1436,8 +1539,8 @@
     const sign = angularVel >= 0 ? 1 : -1;
     angularVel += sign * (1200 + state.upgrades.click * 180);
     playTone(280, 0.16, 'sawtooth', 0.1, 780);
-    const rect = arena.getBoundingClientRect();
-    spawnParticles(rect.width / 2 + gx, rect.height / 2 + gy, 24, getComputedStyle(document.documentElement).getPropertyValue('--accent'));
+    const ac = getAppleCenterInArena();
+    spawnParticles(ac.x, ac.y, 24, getComputedStyle(document.documentElement).getPropertyValue('--accent'));
   });
 
   document.querySelectorAll('[data-preset]').forEach(btn => {
@@ -1468,8 +1571,8 @@
     } else {
       state.bites++;
       playCrunch();
-      const rect = arena.getBoundingClientRect();
-      spawnParticles(rect.width / 2 + gx + 35, rect.height / 2 + gy, 16, '#fff3c4');
+      const ac = getAppleCenterInArena();
+      spawnParticles(ac.x + 28, ac.y, 16, '#fff3c4');
       if (state.bites === 4) unlockAch('gourmet');
     }
     applySkinVisual();
@@ -1480,28 +1583,32 @@
     gravityMode = !gravityMode;
     e.currentTarget.classList.toggle('active', gravityMode);
     if (!gravityMode) { gx = 0; gy = 0; gvx = 0; gvy = 0; }
-    else { gvy = -180; gvx = (Math.random() - 0.5) * 320; }
+    else { gvy = -160; gvx = (Math.random() - 0.5) * 280; }
     playTone(gravityMode ? 320 : 520, 0.1, 'triangle', 0.1);
   });
 
-  document.getElementById('renderBtn').addEventListener('click', (e) => {
+  function updateRenderBtnUI() {
+    document.getElementById('renderIco').textContent = state.renderMode === 'svg' ? '🎨' : '😀';
+    document.getElementById('renderLbl').textContent = state.renderMode === 'svg' ? 'HD SVG' : 'Эмодзи';
+  }
+  document.getElementById('renderBtn').addEventListener('click', () => {
     state.renderMode = state.renderMode === 'svg' ? 'emoji' : 'svg';
-    e.currentTarget.textContent = state.renderMode === 'svg' ? '🎨 HD SVG' : '😀 Эмодзи';
+    updateRenderBtnUI();
     applySkinVisual();
     saveState();
   });
 
-  document.getElementById('pauseBtn').addEventListener('click', (e) => {
+  document.getElementById('pauseBtn').addEventListener('click', () => {
     paused = !paused;
-    e.currentTarget.textContent = paused ? '▶ Пуск' : '⏸ Пауза';
-    e.currentTarget.classList.toggle('active', paused);
+    updatePauseBtnUI();
   });
 
   // Topbar actions
   function applyTheme() {
     const t = THEMES[state.themeIdx % THEMES.length];
     document.documentElement.setAttribute('data-theme', t.id);
-    document.getElementById('themeBtn').textContent = t.label;
+    document.getElementById('themeIco').textContent = t.ico;
+    document.getElementById('themeTxt').textContent = t.label;
   }
   document.getElementById('themeBtn').addEventListener('click', () => {
     state.themeIdx = (state.themeIdx + 1) % THEMES.length;
@@ -1528,7 +1635,6 @@
     if (e.key.toLowerCase() === 'f' && document.activeElement.tagName !== 'INPUT') toggleZen();
   });
 
-  // Sandbox switch
   const sandboxSwitch = document.getElementById('sandboxSwitch');
   function updateSandboxUI() {
     sandboxSwitch.classList.toggle('on', state.sandbox);
@@ -1559,19 +1665,20 @@
   });
 
   /* ================= POINTER DRAG, FLICK & CLICK ================= */
-  function getArenaCenter() {
-    const rect = arena.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2 + gx, y: rect.top + rect.height / 2 + gy, rect };
+  function getScreenAppleCenter() {
+    const cRect = arenaCenter.getBoundingClientRect();
+    return { x: cRect.left + cRect.width / 2 + gx, y: cRect.top + cRect.height / 2 + gy };
   }
 
   arena.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.arena-quickbar')) return;
     ensureAudio();
+    arenaHint.classList.add('hidden');
     dragging = true;
     dragStartTime = performance.now();
     dragMoved = 0;
     flickVel = 0;
-    const c = getArenaCenter();
+    const c = getScreenAppleCenter();
     lastPointerAngle = Math.atan2(e.clientY - c.y, e.clientX - c.x) * (180 / Math.PI);
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
@@ -1580,11 +1687,10 @@
 
   arena.addEventListener('pointermove', (e) => {
     const rect = arena.getBoundingClientRect();
-    // 3D parallax
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    tiltX = -ny * 16;
-    tiltY = nx * 16;
+    tiltX = -ny * 15;
+    tiltY = nx * 15;
 
     if (!dragging) return;
     const dx = e.clientX - lastPointerX;
@@ -1598,7 +1704,7 @@
       gvy = dy * 24;
       angularVel += dx * 8;
     } else {
-      const c = getArenaCenter();
+      const c = getScreenAppleCenter();
       const curAngle = Math.atan2(e.clientY - c.y, e.clientX - c.x) * (180 / Math.PI);
       let delta = curAngle - lastPointerAngle;
       if (delta > 180) delta -= 360;
@@ -1619,7 +1725,6 @@
     const rect = arena.getBoundingClientRect();
 
     if (dragMoved < 14 && elapsed < 260) {
-      // TAP / CLICK!
       const isCrit = Math.random() < (state.upgrades.quantum * 0.05);
       combo = Math.min(10, combo + (0.25 + state.upgrades.quantum * 0.08));
       comboTimer = 2.4;
@@ -1665,7 +1770,6 @@
     const aw = arenaRect.width;
     const ah = arenaRect.height;
 
-    // Auto-reverse
     if (!paused && state.direction === 'autoreverse') {
       autoReverseTimer += dt;
       if (autoReverseTimer > 4) {
@@ -1674,7 +1778,6 @@
       }
     }
 
-    // Duration countdown
     if (durationRemaining > 0 && !paused) {
       durationRemaining -= dt;
       timerBadge.style.display = 'block';
@@ -1684,20 +1787,17 @@
         paused = true;
         angularVel = 0;
         timerBadge.style.display = 'none';
-        document.getElementById('pauseBtn').textContent = '▶ Пуск';
+        updatePauseBtnUI();
         showToast('⏱', 'Таймер завершён', 'Вращение остановлено');
       }
     } else {
       timerBadge.style.display = 'none';
     }
 
-    // Physics update
     if (!paused && !dragging) {
-      // Friction pulls angularVel gently toward targetVel
       const friction = Math.max(0.18, 1.35 - state.upgrades.bearings * 0.075);
       angularVel += (targetVel - angularVel) * Math.min(1, friction * dt);
 
-      // Auto-spinner upgrade adds passive RPM and energy
       if (state.upgrades.auto > 0) {
         const passive = state.upgrades.auto * 1.6 * dt * (1 + Math.abs(currentRpm) / 300);
         addEnergy(passive);
@@ -1717,13 +1817,16 @@
       }
     }
 
-    // Gravity bounce physics
+    const ac = getAppleCenterInArena();
+    const stageSize = appleStage.offsetWidth || 140;
+
     if (gravityMode && !dragging) {
       gvy += 980 * dt;
       gx += gvx * dt;
       gy += gvy * dt;
-      const limitX = Math.max(40, aw / 2 - 86);
-      const limitY = Math.max(40, ah / 2 - 92);
+      const half = stageSize * 0.45;
+      const limitX = Math.max(24, ac.cw / 2 - half);
+      const limitY = Math.max(20, ac.ch / 2 - half);
       let bounced = false;
 
       if (gy > limitY) {
@@ -1747,16 +1850,14 @@
 
       if (bounced) {
         playTone(130, 0.08, 'sine', 0.16, 55);
-        spawnParticles(aw / 2 + gx, ah / 2 + gy + 60, 8, '#ffffff');
+        spawnParticles(ac.x, ac.y + half * 0.7, 8, '#ffffff');
         unlockAch('newton');
       }
     }
 
-    // Spring back squash
     squashX += (1 - squashX) * Math.min(1, 14 * dt);
     squashY += (1 - squashY) * Math.min(1, 14 * dt);
 
-    // Combo decay
     if (comboTimer > 0) {
       comboTimer -= dt;
       if (comboTimer <= 0) combo = 1;
@@ -1765,7 +1866,6 @@
     comboBadge.textContent = `КОМБО x${cInt}`;
     comboBadge.classList.toggle('visible', cInt > 1);
 
-    // RPM tracking
     currentRpm = Math.abs(angularVel) / 6;
     if (currentRpm > state.maxRpm) {
       const prevMax = state.maxRpm;
@@ -1777,14 +1877,12 @@
       }
     }
 
-    // Apply DOM transforms
     appleStage.style.transform = `translate3d(${gx}px, ${gy}px, 0) perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${squashX}, ${squashY})`;
     appleVisual.style.transform = `rotate(${angle}deg)`;
 
     /* --- DRAW BACKGROUND CANVAS --- */
     bgCtx.clearRect(0, 0, w, h);
     const warp = Math.min(1, Math.max(0, (currentRpm - 180) / 800));
-    const cx = w / 2, cy = h / 2;
     const themeId = THEMES[state.themeIdx % THEMES.length].id;
 
     for (const s of stars) {
@@ -1819,28 +1917,25 @@
       }
     }
 
-    /* --- DRAW ARENA FX CANVAS (Equalizer + Particles + Floaters) --- */
+    /* --- DRAW ARENA FX CANVAS --- */
     fxCtx.clearRect(0, 0, aw, ah);
-    const acx = aw / 2 + gx;
-    const acy = ah / 2 + gy;
-
-    // Circular equalizer ring
     const bars = 32;
     if (analyser && freqData && (musicOn || currentRpm > 40)) {
       analyser.getByteFrequencyData(freqData);
       const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      const baseR = stageSize * 0.52;
       fxCtx.save();
-      fxCtx.translate(acx, acy);
+      fxCtx.translate(ac.x, ac.y);
       for (let i = 0; i < bars; i++) {
         const rad = (i / bars) * Math.PI * 2 + (angle * Math.PI / 180) * 0.2;
         const audioVal = musicOn ? (freqData[i % freqData.length] / 255) : 0;
         const spinVal = Math.min(1, currentRpm / 900) * (0.35 + 0.35 * Math.sin(ts * 0.008 + i));
         const amp = Math.max(audioVal, spinVal);
-        const r1 = 96;
-        const r2 = r1 + 6 + amp * 34;
+        const r1 = baseR;
+        const r2 = r1 + 5 + amp * 26;
         fxCtx.strokeStyle = accentColor;
         fxCtx.globalAlpha = 0.28 + amp * 0.62;
-        fxCtx.lineWidth = 3.2;
+        fxCtx.lineWidth = 3;
         fxCtx.lineCap = 'round';
         fxCtx.beginPath();
         fxCtx.moveTo(Math.cos(rad) * r1, Math.sin(rad) * r1);
@@ -1850,7 +1945,6 @@
       fxCtx.restore();
     }
 
-    // Particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
@@ -1867,7 +1961,6 @@
     }
     fxCtx.globalAlpha = 1;
 
-    // Floating score texts
     fxCtx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
     fxCtx.textAlign = 'center';
     for (let i = floatTexts.length - 1; i >= 0; i--) {
@@ -1881,7 +1974,6 @@
     }
     fxCtx.globalAlpha = 1;
 
-    // Periodic HUD refresh
     uiTick += dt;
     if (uiTick > 0.08) {
       uiTick = 0;
@@ -1918,9 +2010,10 @@
   document.getElementById('directionSelect').value = state.direction;
   document.getElementById('durationInput').value = state.durationSec;
   document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
-  document.getElementById('renderBtn').textContent = state.renderMode === 'svg' ? '🎨 HD SVG' : '😀 Эмодзи';
 
   applyTheme();
+  updateRenderBtnUI();
+  updatePauseBtnUI();
   applySkinVisual();
   updateSandboxUI();
   updateTargetFromControls(false);
